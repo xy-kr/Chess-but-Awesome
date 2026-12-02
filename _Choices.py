@@ -99,7 +99,7 @@ CHOICES = [
     Choice(
         name = 'The Rift',
         desc = 'Adds a portal to the board. When a piece lands on one, it is teleported to a random tile.',
-        length = [7, 10]
+        length = 0
     ),
     Choice(
         name = 'Switcharoo',
