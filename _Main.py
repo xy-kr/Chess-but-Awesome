@@ -545,6 +545,11 @@ while not G.game_finished:
                 case 'watch where you walk':
                     G.wwyw_tiles = board.random_tile(0, 5)
                 
+                case 'treasure chest':
+                    if board.piece_count(' ', ' '):
+                        pos = board.random_tile(1)[0]
+                        board.add_piece('TC', 'TC', pos[0], pos[1])
+                
                 case 'row swap':
                     columns = [random.randint(0, 7), random.randint(0, 7)]
                     board.board[columns[0]], board.board[columns[1]] = board.board[columns[1]], board.board[columns[0]]

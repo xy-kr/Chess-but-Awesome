@@ -222,6 +222,11 @@ CHOICES = [
         length = [4, 7]
     ),
     Choice(
+        name = 'Treasure Chest',
+        desc = 'Adds a chest to the board. When a piece captures it, it is promoted into a queen.',
+        length = 0
+    ),
+    Choice(
         name = 'Row Swap',
         desc = 'Two rows are swapped.',
         length = 0
