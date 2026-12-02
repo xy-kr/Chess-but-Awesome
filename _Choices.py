@@ -89,7 +89,7 @@ CHOICES = [
         name = 'An Offering',
         desc = f'A pentagram is placed on the board. When a piece lands on it, it is sacrificed.{NEWLINE}' \
                 'When this choice expires, kill as many enemy non-king pieces as the amount of pieces you sacrificed.',
-        length = [7, 11]
+        length = [3, 4]
     ),
     Choice(
         name = 'Weeping Angel',
@@ -217,9 +217,34 @@ CHOICES = [
         length = [3, 6]
     ),
     Choice(
+        name = 'Medival War',
+        desc = 'All non-king pieces are converted into knights.',
+        length = 0
+    ),
+    Choice(
+        name = 'The Crusades',
+        desc = 'All non-king pieces are converted into bishops.',
+        length = 0
+    ),
+    Choice(
+        name = 'Metropolis',
+        desc = 'All non-king pieces are converted into rooks.',
+        length = 0
+    ),
+    Choice(
+        name = 'Pirate Token',
+        desc = '1/100 Chance to convert all your non-king pieces into queens.',
+        length = 0
+    ),
+    Choice(
         name = 'Watch Where You Walk',
         desc = f'5 tiles are selected (Shown in blue).{NEWLINE}When this expires, pieces on those tiles die.',
         length = [4, 7]
+    ),
+    Choice(
+        name = 'Treasure Chest',
+        desc = 'Adds a chest to the board. When a piece captures it, it is promoted into a queen.',
+        length = 0
     ),
     Choice(
         name = 'Row Swap',
@@ -435,6 +460,16 @@ CHOICES = [
         name = 'Evil and Intimidating Horse',
         desc = 'Adds a horse which blocks the board.',
         length = [3, 6]
+    ),
+    Choice(
+        name = 'Amnesia',
+        desc = 'Undoes the last turn.',
+        length = 0
+    ),
+    Choice(
+        name = 'Thy End Is Now',
+        desc = 'Sets all choice lengths to 0.',
+        length = 0
     ),
     Choice(
         name = 'Sniper Rifle',

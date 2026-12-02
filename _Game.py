@@ -233,6 +233,10 @@ If both colour and type are a space, returns the number of empty squares.'''
                 self.move_piece(piece.pos[0], piece.pos[1], dest2[0], dest2[1], False)
                 
                 self.add_piece('PO', 'PO', destination.pos[0], destination.pos[1])
+            
+            # Promote any piece that lands on a chest
+            if destination.type == 'TC':
+                piece.type = 'Q'
         
         # General movement effects
         if affect_choices:
@@ -324,7 +328,8 @@ class Game:
             'PE': 'Pentacle',
             'WA': 'Angel',
             'NO': 'Nothing',
-            'PO': 'Portal'
+            'PO': 'Portal',
+            'TC': 'Chest'
         }
         
         self.NUMERICCOORDS = {

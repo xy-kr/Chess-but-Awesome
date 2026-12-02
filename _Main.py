@@ -523,7 +523,7 @@ while not G.game_finished:
                         for y in range(8):
                             piece = board.get_tile(x, y)
                             
-                            if piece != None and piece.type not in 'PK':
+                            if piece != None and piece.type not in 'PK' and piece.colour in ['W', 'B']:
                                 board.add_piece(piece.colour, 'P', piece.pos[0], piece.pos[1])
                 
                 case 'hobbit undercover':
@@ -542,8 +542,46 @@ while not G.game_finished:
                             if piece != None and piece.type == 'P':
                                 G.hobbAsc_pieces.append(piece.id)
                 
+                case 'medival war':
+                    for x in range(8):
+                        for y in range(8):
+                            piece = board.get_tile(x, y)
+                            
+                            if piece != None and piece.type not in 'NK' and piece.colour in ['W', 'B']:
+                                board.add_piece(piece.colour, 'N', piece.pos[0], piece.pos[1])
+                
+                case 'the crusades':
+                    for x in range(8):
+                        for y in range(8):
+                            piece = board.get_tile(x, y)
+                            
+                            if piece != None and piece.type not in 'BK' and piece.colour in ['W', 'B']:
+                                board.add_piece(piece.colour, 'B', piece.pos[0], piece.pos[1])
+                
+                case 'metropolis':
+                    for x in range(8):
+                        for y in range(8):
+                            piece = board.get_tile(x, y)
+                            
+                            if piece != None and piece.type not in 'NK' and piece.colour in ['W', 'B']:
+                                board.add_piece(piece.colour, 'N', piece.pos[0], piece.pos[1])
+                
+                case 'pirate token':
+                    if random.randint(1, 100) == 1:
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                
+                                if piece != None and piece.type not in 'QK' and piece.colour == 'W' if G.turn % 2 == 1 else 'B':
+                                    board.add_piece(piece.colour, 'Q', piece.pos[0], piece.pos[1])
+                
                 case 'watch where you walk':
                     G.wwyw_tiles = board.random_tile(0, 5)
+                
+                case 'treasure chest':
+                    if board.piece_count(' ', ' '):
+                        pos = board.random_tile(1)[0]
+                        board.add_piece('TC', 'TC', pos[0], pos[1])
                 
                 case 'row swap':
                     columns = [random.randint(0, 7), random.randint(0, 7)]
@@ -720,6 +758,21 @@ while not G.game_finished:
                 
                 case 'evil and intimidating horse':
                     G.horse_active = True
+                
+                case 'amnesia':
+                    board.board = deepcopy(G.old_board)
+                    G = deepcopy(G.old_game)
+                    board.game = G
+                    
+                    G.total_turns += 1
+                    G.turn = (G.total_turns % 2)
+                
+                case 'nevermind':
+                    for choice in G.active_choices:
+                        choice.length = 0
+                        
+                        if choice.name.lower() == 'standoff':
+                            G.marked_pieces.clear()
                 
                 case 'sniper rifle':
                     if board.piece_count('B' if G.turn % 2 == 1 else 'W', 'PNBRQV'):
