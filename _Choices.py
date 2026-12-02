@@ -89,7 +89,7 @@ CHOICES = [
         name = 'An Offering',
         desc = f'A pentagram is placed on the board. When a piece lands on it, it is sacrificed.{NEWLINE}' \
                 'When this choice expires, kill as many enemy non-king pieces as the amount of pieces you sacrificed.',
-        length = [3, 4]
+        length = [7, 11]
     ),
     Choice(
         name = 'Weeping Angel',
