@@ -35,6 +35,11 @@ CHOICES = [
         length = 0
     ),
     Choice(
+        name = 'Sinkhole',
+        desc = 'Removes the 4 middle pieces on the board, and any pieces on them.',
+        length = 0
+    ),
+    Choice(
         name = 'Absolute Bliss',
         desc = 'Adds a bomb to a random unoccupied space.',
         length = 0
@@ -51,7 +56,7 @@ CHOICES = [
     ),
     Choice(
         name = 'Ragnarok',
-        desc = f'Converts a random non-king piece into a viking.{NEWLINE}' \
+        desc = f'Converts all pawns into vikings.{NEWLINE}' \
                 'A viking can move either 1 or 2 spaces left, right, up or down, or 1 space diagonally.',
         length = 0
     ),
@@ -79,6 +84,22 @@ CHOICES = [
         name = 'The Trolley Problem',
         desc = f'A row of tracks are placed horizontally on the board.{NEWLINE}When this choice expires, kill any pieces on the track.',
         length = [3, 8]
+    ),
+    Choice(
+        name = 'An Offering',
+        desc = f'A pentagram is placed on the board. When a piece lands on it, it is sacrificed.{NEWLINE}' \
+                'When this choice expires, kill as many enemy non-king pieces as the amount of pieces you sacrificed.',
+        length = [3, 4]
+    ),
+    Choice(
+        name = 'Weeping Angel',
+        desc = 'A statue is added to the board. It kills those who are alone.',
+        length = [5, 7]
+    ),
+    Choice(
+        name = 'The Rift',
+        desc = 'Adds a portal to the board. When a piece lands on one, it is teleported to a random tile.',
+        length = [7, 10]
     ),
     Choice(
         name = 'Switcharoo',
@@ -116,6 +137,11 @@ CHOICES = [
         length = [4, 8]
     ),
     Choice(
+        name = 'Jousting',
+        desc = 'Rooks can also move like knights, but cannot jump over other pieces.',
+        length = [4, 8]
+    ),
+    Choice(
         name = 'Resistance V',
         desc = f'Two random pieces on your team become immortal, excluding the king.{NEWLINE}(Immortality shown in green)',
         length = [5, 7]
@@ -128,6 +154,16 @@ CHOICES = [
     Choice(
         name = 'March of the Pawnguins',
         desc = 'All pawns move forwards one space, if possible.',
+        length = 0
+    ),
+    Choice(
+        name = 'Gravity',
+        desc = 'All pieces move as far down as possible.',
+        length = 0
+    ),
+    Choice(
+        name = 'Inverted Gravity',
+        desc = 'All pieces move as far up as possible.',
         length = 0
     ),
     Choice(
@@ -319,6 +355,11 @@ CHOICES = [
         name = 'The Plague',
         desc = 'One random non-king piece dies every turn.',
         length = [3, 5]
+    ),
+    Choice(
+        name = 'The Rapture',
+        desc = 'Half of all pieces are killed. Kings are immune.',
+        length = 0
     ),
     Choice(
         name = 'Impending Doom',

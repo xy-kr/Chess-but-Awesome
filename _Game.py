@@ -104,6 +104,32 @@ class Board:
                         break
         
         return tiles
+    
+    def piece_count(self, colour='', type=''):
+        '''Returns the number of pieces which fit the given requirements.
+If both colour and type are a space, returns the number of empty squares.'''
+        
+        count = 0
+        
+        for x in range(8):
+            for y in range(8):
+                piece = self.get_tile(x, y)
+                
+                if piece != None:
+                    valid = True
+                    
+                    if (colour) and (piece.colour.upper() not in colour.upper()):
+                        valid = False
+                    
+                    if (type) and (piece.type.upper() not in  type.upper()):
+                        valid = False
+                    
+                    count += 1 if valid else 0
+                
+                elif colour == ' ' == type:
+                    count += 1
+        
+        return count
 
     def add_piece(self, _colour, _type, x, y):
         '''Adds a piece onto the board.'''
@@ -111,13 +137,16 @@ class Board:
         self.board[y][x] = Piece(_colour, _type, x, y, self.pieces_created)
         self.pieces_created += 1
 
-    def move_piece(self, start_x, start_y, dest_x, dest_y):
+    def move_piece(self, start_x, start_y, dest_x, dest_y, affect_choices=True):
         '''Moves a pieces from (start_x, start_y) to (dest_x, dest_y).'''
         
         piece = self.get_tile(start_x, start_y)
         destination = self.get_tile(dest_x, dest_y)
         
         if piece is None:
+            return False
+        
+        if any((i < 0 or i > 7) for i in [start_x, start_y, dest_x, dest_y]):
             return False
             
         self.board[start_y][start_x] = None
@@ -126,89 +155,108 @@ class Board:
         self.board[dest_y][dest_x] = piece
         
         if destination != None:
-            # Capture-based effects
-            for choice in self.game.active_choices:
-                match choice.name.lower():
-                    case 'hot potato':
-                        if destination.id in self.game.hotPotato_pieces:
-                            choice.length = 7
-                            
-                            self.game.hotPotato_pieces[self.game.hotPotato_pieces.index(destination.id)] = piece.id
-                    
-                    case 'level up':
-                        if destination.type in 'PNBRQ':
-                            piece.type = 'PNBRQQ'['PNBRQQ'.index(piece.type) + 1]
-                    
-                    case 'soul link':
-                        for x in range(8):
-                            for y in range(8):
-                                _piece = self.get_tile(x, y)
+            if affect_choices:
+                # Capture-based effects
+                for choice in self.game.active_choices:
+                    match choice.name.lower():
+                        case 'hot potato':
+                            if destination.id in self.game.hotPotato_pieces:
+                                choice.length = 7
                                 
-                                if _piece != None and _piece.type == destination.type:
-                                    self.remove_piece(x, y)
-                    
-                    case 'down with the ship':
-                        self.remove_piece(dest_x, dest_y)
-                    
-                    case 'kamikaze':
-                        for i in self.game.BOMBEXPLOSIONRADIUS:
-                            if 0 <= piece.pos[0] + i[0] < 8 and 0 <= piece.pos[1] + i[1] < 8:
-                                self.remove_piece(piece.pos[0] + i[0], piece.pos[1] + i[1])
-                    
-                    case 'necromancy':
-                        pos = self.random_tile(1)[0]
-                        self.add_piece('W' if self.game.turn == 1 else 'B', 'P', pos[0], pos[1])
-                    
-                    case 'vampirism':
-                        piece.type = destination.type
-                    
-                    case 'second chance':
-                        if random.randint(1, 2) == 1:
+                                self.game.hotPotato_pieces[self.game.hotPotato_pieces.index(destination.id)] = piece.id
+                        
+                        case 'level up':
+                            if destination.type in 'PNBRQ':
+                                piece.type = 'PNBRQQ'['PNBRQQ'.index(piece.type) + 1]
+                        
+                        case 'soul link':
+                            for x in range(8):
+                                for y in range(8):
+                                    _piece = self.get_tile(x, y)
+                                    
+                                    if _piece != None and _piece.type == destination.type:
+                                        self.remove_piece(x, y)
+                        
+                        case 'down with the ship':
+                            self.remove_piece(dest_x, dest_y)
+                        
+                        case 'kamikaze':
+                            for i in self.game.BOMBEXPLOSIONRADIUS:
+                                if 0 <= piece.pos[0] + i[0] < 8 and 0 <= piece.pos[1] + i[1] < 8:
+                                    self.remove_piece(piece.pos[0] + i[0], piece.pos[1] + i[1])
+                        
+                        case 'necromancy':
                             pos = self.random_tile(1)[0]
-                            self.add_piece(destination.colour, destination.type, pos[0], pos[1])
-                    
-                    case '+parry':
-                        if random.random() < 0.25:
-                            self.add_piece(destination.colour, destination.type, dest_x, dest_y)
-                    
-                    case 'summoning ritual':
-                        self.game.active_choices.remove(self.game.get_choice('Summoning Ritual'))
-                    
-                    case 'curse of the tower':
-                        for i in self.random_tile(1, 6):
-                            self.add_piece('M', 'M', i[0], i[1])
-                    
-                    case 'killstreak':
-                        self.game.total_turns -= 1; self.game.turn -= 1
-                        self.game.choice_cooldown += (1 if self.game.choice_cooldown != 0 else 2)
+                            self.add_piece('W' if self.game.turn == 1 else 'B', 'P', pos[0], pos[1])
+                        
+                        case 'vampirism':
+                            piece.type = destination.type
+                        
+                        case 'second chance':
+                            if random.randint(1, 2) == 1:
+                                pos = self.random_tile(1)[0]
+                                self.add_piece(destination.colour, destination.type, pos[0], pos[1])
+                        
+                        case '+parry':
+                            if random.random() < 0.25:
+                                self.add_piece(destination.colour, destination.type, dest_x, dest_y)
+                        
+                        case 'summoning ritual':
+                            self.game.active_choices.remove(self.game.get_choice('Summoning Ritual'))
+                        
+                        case 'curse of the tower':
+                            for i in self.random_tile(1, 6):
+                                self.add_piece('M', 'M', i[0], i[1])
+                        
+                        case 'killstreak':
+                            self.game.total_turns -= 1; self.game.turn -= 1
+                            self.game.choice_cooldown += (1 if self.game.choice_cooldown != 0 else 2)
             
             # Spawn a new cheese when one is captured
             if destination.type == 'C':
                 pos = self.random_tile(1)[0]
                 self.add_piece('C', 'C', pos[0], pos[1])
+            
+            # Kill any piece that lands on a pentacle
+            if destination.type == 'PE':
+                self.add_piece('PE', 'PE', piece.pos[0], piece.pos[1])
+                
+                if piece.colour == 'W':
+                    self.game.white_sacrifices += 1
+                
+                elif piece.colour == 'B':
+                    self.game.black_sacrifices += 1
+            
+            # Teleport any piece that lands on a portal
+            if destination.type == 'PO':
+                dest2 = self.random_tile(1)[0]
+                self.move_piece(piece.pos[0], piece.pos[1], dest2[0], dest2[1], False)
+                
+                self.add_piece('PO', 'PO', destination.pos[0], destination.pos[1])
         
         # General movement effects
-        for choice in self.game.active_choices:
-            match choice.name.lower():
-                case 'cardiac arrest':
-                    if random.random() < 0.2:
-                        self.remove_piece(dest_x, dest_y)
-                
-                case 'dead god cult':
-                    if random.random() < 0.2:
-                        self.add_piece(piece.colour, 'B', dest_x, dest_y)
+        if affect_choices:
+            for choice in self.game.active_choices:
+                match choice.name.lower():
+                    case 'cardiac arrest':
+                        if random.random() < 0.2:
+                            self.remove_piece(dest_x, dest_y)
                     
-                case 'russian roulette':
-                    if random.randint(1, 6) == 1:
-                        self.add_piece(piece.colour, 'Q', dest_x, dest_y)
+                    case 'dead god cult':
+                        if random.random() < 0.2:
+                            self.add_piece(piece.colour, 'B', dest_x, dest_y)
+                        
+                    case 'russian roulette':
+                        if random.randint(1, 6) == 1:
+                            self.add_piece(piece.colour, 'Q', dest_x, dest_y)
+                        
+                        if random.randint(1, 6) == 1:
+                            self.remove_piece(dest_x, dest_y)
                     
-                    if random.randint(1, 6) == 1:
-                        self.remove_piece(dest_x, dest_y)
-                
-                case 'slippery floor':
-                    if random.randint(1, 3) == 1:
-                        pos = self.random_tile(1)[0]
-                        self.move_piece(piece.pos[0], piece.pos[1], pos[0], pos[1])
+                    case 'slippery floor':
+                        if random.randint(1, 3) == 1:
+                            pos = self.random_tile(1)[0]
+                            self.move_piece(piece.pos[0], piece.pos[1], pos[0], pos[1])
         
         if destination != None and destination.type == 'M' and piece.type != 'A':
             for i in self.game.BOMBEXPLOSIONRADIUS:
@@ -273,6 +321,10 @@ class Game:
             'F': 'Forest',
             'H': 'Black Hole',
             'M': 'Mine',
+            'PE': 'Pentacle',
+            'WA': 'Angel',
+            'NO': 'Nothing',
+            'PO': 'Portal'
         }
         
         self.NUMERICCOORDS = {
@@ -293,8 +345,8 @@ class Game:
         ]
         
         self.game_finished = False
+        self.old_game = None 
         self.old_board = None
-        self.old_choices = None
         
         self.CHOICES = Choices.choices()
         self.choice_frequency = 3
@@ -309,6 +361,8 @@ class Game:
         self.hotPotato_pieces = []
         self.horse_active = False
         self.track_pos = None
+        self.white_sacrifices = 0
+        self.black_sacrifices = 0
         
         self.total_turns = 1
         self.turn = 1
