@@ -6,7 +6,7 @@ from pathlib import Path
 
 import _Game as Game
 
-BOARD_SIZE = 600
+BOARD_SIZE = 800
 PIECE_SIZE = BOARD_SIZE / 8
 
 # Initialise variables and board
@@ -327,487 +327,504 @@ while not G.game_finished:
                     if isinstance(selected_choice.length, list):
                         selected_choice.length = random.randint(selected_choice.length[0], selected_choice.length[1])
                     
-                    if selected_choice.name not in [i.name for i in choices + G.active_choices]:
-                        choices.append(selected_choice)
+                    if selected_choice.name not in [i.name for i in G.active_choices]:
                         break
             
-            G.active_choices.append(selected_choice)
+            if selected_choice.name == 'Pandora\'s Box':
+                selected_choice = []
+                
+                for _ in range(random.randint(2, 5)):
+                    while True:
+                        choice = copy(random.choice(G.CHOICES))
+                        
+                        if isinstance(choice.length, list):
+                            choice.length = random.randint(choice.length[0], choice.length[1])
+                        
+                        if choice.name not in [i.name for i in G.active_choices] + ['THE MIMIC!!!!', 'Pandora\'s Box']:
+                            selected_choice.append(choice)
+                            break
             
-            match selected_choice.name.lower():
-                case 'hot potato':
-                    if board.piece_count(type='NBRQ'):
-                        G.hotPotato_pieces.append(piece.id)
+            if not isinstance(selected_choice, list):
+                selected_choice = [selected_choice]
+            
+            for current_choice in selected_choice:
+                G.active_choices.append(current_choice)
                 
-                case 'sagittarius a*':
-                    if board.piece_count(' ', ' '):
-                        pos = board.random_tile(n=1, count=1)[0]
-                        board.add_piece('H', 'H', pos[0], pos[1])
-                
-                case 'sinkhole':
-                    for x in [3, 4]:
-                        for y in [3, 4]:
-                            board.add_piece('NO', 'NO', x, y)
-                
-                case 'absolute bliss':
-                    if board.piece_count(' ', ' '):
-                        pos = board.random_tile(n=1, count=1)[0]
-                        board.add_piece('M', 'M', pos[0], pos[1])
-                
-                case 'minesweeper':
-                    mine_count = random.randint(2, 5)
-                    if board.piece_count(' ', ' ') >= mine_count:
-                        for i in board.random_tile(n=1, count=random.randint(2, 5)):
-                            board.add_piece('M', 'M', i[0], i[1])
-                
-                case 'ragnarok':
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None and piece.type == 'P':
-                                board.add_piece(piece.colour, 'V', piece.pos[0], piece.pos[1])
-                
-                case 'schrodinger\'s piece':
-                    if board.piece_count(' ', ' '):
-                        pos = board.random_tile(1, 1)[0]
-                        board.add_piece('WB', 'N', pos[0], pos[1])
-                
-                case 'bomb defusal expert':
-                    if board.piece_count(' ', ' ') >= 2:
-                        positions = board.random_tile(n=1, count=2)
-
-                        pos1, pos2 = positions[0], positions[1]
-
-                        board.add_piece('A', 'A', pos1[0], pos1[1])
-                        board.add_piece('C', 'C', pos2[0], pos2[1])
-                
-                case 'original sin':
-                    if board.piece_count(' ', ' '):
-                        pos = board.random_tile(1)[0]
-                        board.add_piece('S', 'S', pos[0], pos[1])
-                
-                case 'bone meal':
-                    if board.piece_count(' ', ' '):
-                        pos = board.random_tile(1)[0]
-                        board.add_piece('F', 'F', pos[0], pos[1])
-                
-                case 'the trolley problem':
-                    G.track_pos = random.randint(2, 5)
-                
-                case 'an offering':
-                    if board.piece_count(' ', ' '):
-                        pos = board.random_tile(1)[0]
-                        board.add_piece('PE', 'PE', pos[0], pos[1])
-                
-                case 'weeping angel':
-                    if board.piece_count(' ', ' '):
-                        pos = board.random_tile(1)[0]
-                        board.add_piece('WA', 'WA', pos[0], pos[1])
-                
-                case 'the rift':
-                    if board.piece_count(' ', ' '):
-                        pos = board.random_tile(1)[0]
-                        board.add_piece('PO', 'PO', pos[0], pos[1])
-                
-                case 'switcharoo':
-                    if board.piece_count() >= 2:
-                        pieces = board.random_tile(n=2, count=2)
-                        piece1 = board.get_tile(pieces[0][0], pieces[0][1])
-                        piece2 = board.get_tile(pieces[1][0], pieces[1][1])
-                        
-                        piece1.pos, piece2.pos = piece2.pos, piece1.pos
-                        
-                        for piece in [piece1, piece2]:
-                            board.add_piece(piece.colour, piece.type, piece.pos[0], piece.pos[1])
-                
-                case 'mind control':
-                    if board.piece_count('B' if G.turn % 2 == 1 else 'W', 'PNBRQV'):
-                        pos = board.random_tile(2)[0]
-                        piece = board.get_tile(pos[0], pos[1])
-                        piece.colour = 'B' if G.turn % 2 == 1 else 'W'
-                
-                case 'resistance v':
-                    if board.piece_count('W' if G.turn % 2 == 1 else 'B', 'PNBRQV') >= 2:
-                        while True:
-                            pieces = board.random_tile(n=2, count=2)
-                            pieces = [board.get_tile(i[0], i[1]) for i in pieces]
-                        
-                            if all([(piece.colour == 'W' if G.turn % 2 == 1 else 'B') for piece in pieces]):
-                                if all([(piece.type != 'K') for piece in pieces]):
-                                    
-                                    for piece in pieces:
-                                        G.res5_pieces.append(piece.id)
-                                    
-                                    break
-                
-                case 'standoff':
-                    if board.piece_count('', 'PNBRQV') >= 2:
-                        while True:
-                            pieces = board.random_tile(n=2, count=2)
-                            pieces = [board.get_tile(i[0], i[1]) for i in pieces]
-                            
-                            if all([(piece.type != 'K' and piece.colour in 'WB') for piece in pieces]):
-                                if pieces[0].colour != pieces[1].colour:
-                                
-                                    for piece in pieces:
-                                        G.marked_pieces.append(piece.id)
-                                    
-                                    break
-                
-                case 'wanted!':
-                    if board.piece_count('B' if G.turn % 2 == 1 else 'W', 'PNBRQV'):
-                        while True:
-                            piece = board.random_tile(n=2, count=1)[0]
-                            piece = board.get_tile(piece[0], piece[1])
-                            
-                            if piece.type != 'K' and piece.colour == 'B' if G.turn % 2 == 1 else 'W':
-                                G.targeted_pieces.append(piece.id)
-                                break
-                
-                case 'march of the pawnguins':
-                    moved_pieces = []
+                match current_choice.name.lower():
+                    case 'hot potato':
+                        if board.piece_count(type='NBRQ'):
+                            G.hotPotato_pieces.append(piece.id)
                     
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None and piece.type == 'P':
-                                if piece.id not in moved_pieces:
+                    case 'sagittarius a*':
+                        if board.piece_count(' ', ' '):
+                            pos = board.random_tile(n=1, count=1)[0]
+                            board.add_piece('H', 'H', pos[0], pos[1])
+                    
+                    case 'sinkhole':
+                        for x in [3, 4]:
+                            for y in [3, 4]:
+                                board.add_piece('NO', 'NO', x, y)
+                    
+                    case 'absolute bliss':
+                        if board.piece_count(' ', ' '):
+                            pos = board.random_tile(n=1, count=1)[0]
+                            board.add_piece('M', 'M', pos[0], pos[1])
+                    
+                    case 'minesweeper':
+                        mine_count = random.randint(2, 5)
+                        if board.piece_count(' ', ' ') >= mine_count:
+                            for i in board.random_tile(n=1, count=random.randint(2, 5)):
+                                board.add_piece('M', 'M', i[0], i[1])
+                    
+                    case 'ragnarok':
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                
+                                if piece != None and piece.type == 'P':
+                                    board.add_piece(piece.colour, 'V', piece.pos[0], piece.pos[1])
+                    
+                    case 'schrodinger\'s piece':
+                        if board.piece_count(' ', ' '):
+                            pos = board.random_tile(1, 1)[0]
+                            board.add_piece('WB', 'N', pos[0], pos[1])
+                    
+                    case 'bomb defusal expert':
+                        if board.piece_count(' ', ' ') >= 2:
+                            positions = board.random_tile(n=1, count=2)
 
-                                    if piece.colour == 'W':
-                                        if board.get_tile(x, y-1) == None:
-                                            board.move_piece(x, y, x, y-1)
-                                            
-                                            moved_pieces.append(piece.id)
-                                    else:
-                                        if board.get_tile(x, y+1) == None:
-                                            board.move_piece(x, y, x, y+1, False)
+                            pos1, pos2 = positions[0], positions[1]
+
+                            board.add_piece('A', 'A', pos1[0], pos1[1])
+                            board.add_piece('C', 'C', pos2[0], pos2[1])
+                    
+                    case 'original sin':
+                        if board.piece_count(' ', ' '):
+                            pos = board.random_tile(1)[0]
+                            board.add_piece('S', 'S', pos[0], pos[1])
+                    
+                    case 'bone meal':
+                        if board.piece_count(' ', ' '):
+                            pos = board.random_tile(1)[0]
+                            board.add_piece('F', 'F', pos[0], pos[1])
+                    
+                    case 'the trolley problem':
+                        G.track_pos = random.randint(2, 5)
+                    
+                    case 'an offering':
+                        if board.piece_count(' ', ' '):
+                            pos = board.random_tile(1)[0]
+                            board.add_piece('PE', 'PE', pos[0], pos[1])
+                    
+                    case 'weeping angel':
+                        if board.piece_count(' ', ' '):
+                            pos = board.random_tile(1)[0]
+                            board.add_piece('WA', 'WA', pos[0], pos[1])
+                    
+                    case 'the rift':
+                        if board.piece_count(' ', ' '):
+                            pos = board.random_tile(1)[0]
+                            board.add_piece('PO', 'PO', pos[0], pos[1])
+                    
+                    case 'switcharoo':
+                        if board.piece_count() >= 2:
+                            pieces = board.random_tile(n=2, count=2)
+                            piece1 = board.get_tile(pieces[0][0], pieces[0][1])
+                            piece2 = board.get_tile(pieces[1][0], pieces[1][1])
+                            
+                            piece1.pos, piece2.pos = piece2.pos, piece1.pos
+                            
+                            for piece in [piece1, piece2]:
+                                board.add_piece(piece.colour, piece.type, piece.pos[0], piece.pos[1])
+                    
+                    case 'mind control':
+                        if board.piece_count('B' if G.turn % 2 == 1 else 'W', 'PNBRQV'):
+                            pos = board.random_tile(2)[0]
+                            piece = board.get_tile(pos[0], pos[1])
+                            piece.colour = 'B' if G.turn % 2 == 1 else 'W'
+                    
+                    case 'resistance v':
+                        if board.piece_count('W' if G.turn % 2 == 1 else 'B', 'PNBRQV') >= 2:
+                            while True:
+                                pieces = board.random_tile(n=2, count=2)
+                                pieces = [board.get_tile(i[0], i[1]) for i in pieces]
+                            
+                                if all([(piece.colour == 'W' if G.turn % 2 == 1 else 'B') for piece in pieces]):
+                                    if all([(piece.type != 'K') for piece in pieces]):
                                         
-                                            moved_pieces.append(piece.id)
-                
-                case 'gravity' | 'inverted gravity':
-                    for _ in range(8):
+                                        for piece in pieces:
+                                            G.res5_pieces.append(piece.id)
+                                        
+                                        break
+                    
+                    case 'standoff':
+                        if board.piece_count('', 'PNBRQV') >= 2:
+                            while True:
+                                pieces = board.random_tile(n=2, count=2)
+                                pieces = [board.get_tile(i[0], i[1]) for i in pieces]
+                                
+                                if all([(piece.type != 'K' and piece.colour in 'WB') for piece in pieces]):
+                                    if pieces[0].colour != pieces[1].colour:
+                                    
+                                        for piece in pieces:
+                                            G.marked_pieces.append(piece.id)
+                                        
+                                        break
+                    
+                    case 'wanted!':
+                        if board.piece_count('B' if G.turn % 2 == 1 else 'W', 'PNBRQV'):
+                            while True:
+                                piece = board.random_tile(n=2, count=1)[0]
+                                piece = board.get_tile(piece[0], piece[1])
+                                
+                                if piece.type != 'K' and piece.colour == 'B' if G.turn % 2 == 1 else 'W':
+                                    G.targeted_pieces.append(piece.id)
+                                    break
+                    
+                    case 'march of the pawnguins':
                         moved_pieces = []
-                        offset = 1 if selected_choice.name.lower() == 'gravity' else -1
-                        
-                        for x in range(8):
-                            for y in range(8 - offset):
-                                piece = board.get_tile(x, y)
-                                
-                                if piece != None and piece not in moved_pieces and board.get_tile(x, y+offset) == None:
-                                    board.move_piece(x, y, x, y+offset, False)
-                                    moved_pieces.append(piece)
-                
-                case 'hobbit dance':
-                    pawns = []
-                    
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None and piece.type == 'P' and piece.id not in pawns:
-                                pawns.append(piece.id)
-                                
-                                pos = board.random_tile(1)[0]
-                                board.move_piece(x, y, pos[0], pos[1], False)
-                
-                case 'hobbit conglomerate':
-                    pawns = []
-                    
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                                
-                            if piece != None and piece.type == 'P' and piece.colour == 'W' if G.turn % 2 == 1 else 'B':
-                                pawns.append([x, y])
-                    
-                    for i in random.sample(pawns, 4):
-                        board.remove_piece(i[0], i[1])
-                    
-                    for i in random.sample(pawns, 1):
-                        board.add_piece('W' if G.turn % 2 == 1 else 'B', 'Q', i[0], i[1])
-                
-                case 'hobbit tragedy':
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None and piece.type == 'P':
-                                board.remove_piece(x, y)
-                
-                case 'hobbit revolution':
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None and piece.type not in 'PK' and piece.colour in ['W', 'B']:
-                                board.add_piece(piece.colour, 'P', piece.pos[0], piece.pos[1])
-                
-                case 'hobbit undercover':
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None and piece.type == 'P':
-                                board.add_piece(piece.colour, random.choice(['R', 'B', 'N']), piece.pos[0], piece.pos[1])
-                
-                case 'hobbit ascendance':
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None and piece.type == 'P':
-                                G.hobbAsc_pieces.append(piece.id)
-                
-                case 'medival war':
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None and piece.type not in 'NK' and piece.colour in ['W', 'B']:
-                                board.add_piece(piece.colour, 'N', piece.pos[0], piece.pos[1])
-                
-                case 'the crusades':
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None and piece.type not in 'BK' and piece.colour in ['W', 'B']:
-                                board.add_piece(piece.colour, 'B', piece.pos[0], piece.pos[1])
-                
-                case 'metropolis':
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None and piece.type not in 'NK' and piece.colour in ['W', 'B']:
-                                board.add_piece(piece.colour, 'N', piece.pos[0], piece.pos[1])
-                
-                case 'pirate token':
-                    if random.randint(1, 100) == 1:
-                        for x in range(8):
-                            for y in range(8):
-                                piece = board.get_tile(x, y)
-                                
-                                if piece != None and piece.type not in 'QK' and piece.colour == 'W' if G.turn % 2 == 1 else 'B':
-                                    board.add_piece(piece.colour, 'Q', piece.pos[0], piece.pos[1])
-                
-                case 'watch where you walk':
-                    G.wwyw_tiles = board.random_tile(0, 5)
-                
-                case 'treasure chest':
-                    if board.piece_count(' ', ' '):
-                        pos = board.random_tile(1)[0]
-                        board.add_piece('TC', 'TC', pos[0], pos[1])
-                
-                case 'row swap':
-                    columns = [random.randint(0, 7), random.randint(0, 7)]
-                    board.board[columns[0]], board.board[columns[1]] = board.board[columns[1]], board.board[columns[0]]
-                
-                case 'the roooooook':
-                    if board.piece_count(' ', ' '):
-                        pos = board.random_tile(1, 1)[0]
-                        board.add_piece('W' if G.turn % 2 == 1 else 'B', 'R', pos[0], pos[1])
-                
-                case 'sacrifice the rook':
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None and piece.type == 'R':
-                                board.remove_piece(x, y)
-                
-                case 'regicide':
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None and piece.type == 'Q':
-                                board.remove_piece(x, y)
-                
-                case '45-degree rotation':
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None and piece.type in 'RB':
-                                board.add_piece(piece.colour, ('R' if piece.type == 'B' else 'B'), x, y)
-                
-                case 'they deserved it':
-                    if board.piece_count(' ', ' '):
-                        while True:
-                            pos = board.random_tile(2, 1)[0]
-                            
-                            if board.get_tile(pos[0], pos[1]).type != 'K':
-                                break
-                        
-                        board.remove_piece(pos[0], pos[1])
-                
-                case 'promotion':
-                    pawns = []
-                    
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None and piece.type == 'P':
-                                pawns.append(piece)
-                    
-                    if len(pawns) >= 2:
-                        for pawn in random.sample(pawns, min(len(pawns), random.randint(2, 4))):
-                            board.add_piece(pawn.colour, 'N', pawn.pos[0], pawn.pos[1])
-                
-                case 'general election':
-                    if board.piece_count('', 'PNBRQV'):
-                        while True:
-                            pos = board.random_tile(2, 1)[0]
-                            
-                            if board.get_tile(pos[0], pos[1]).type not in 'KQ':
-                                break
-                        
-                        piece = board.get_tile(pos[0], pos[1])
-                        board.add_piece(piece.colour, 'Q', pos[0], pos[1])
-                
-                case 'the royal family':
-                    if board.piece_count(' ', ' ') >= 2:
-                        tiles = board.random_tile(1, 2)
-                        
-                        for i in tiles:
-                            board.add_piece('W' if tiles.index(i) else 'B', 'K', i[0], i[1])
-                
-                case 'from the grave':
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None and piece.colour == ('B' if G.turn % 2 == 1 else 'W') and piece.type == 'Q':
-                                board.remove_piece(x, y)
-                
-                case 'nuke':
-                    piece = board.random_tile(n=2, count=1)[0]
-                    
-                    for i in G.BOMBEXPLOSIONRADIUS:
-                        if 0 <= piece[0] + i[0] < 8 and 0 <= piece[1] + i[1] < 8:
-                            board.remove_piece(piece[0] + i[0], piece[1] + i[1])
-                
-                case 'gambling':
-                    if random.random() < 0.5 and board.piece_count(' ', ' '):
-                        piece = board.random_tile(1)[0]
-                        board.add_piece('W' if G.turn % 2 == 1 else 'B', 'R', piece[0], piece[1])
-                    
-                    if random.random() < 0.25 and board.piece_count(' ', ' '):
-                        piece = board.random_tile(1)[0]
-                        board.add_piece('B' if G.turn % 2 == 1 else 'W', 'R', piece[0], piece[1])
-                
-                case 'the rapture':
-                    if board.piece_count('WBMHFS', 'PNBRQV') >= 2:
-                        pieces = []
                         
                         for x in range(8):
                             for y in range(8):
                                 piece = board.get_tile(x, y)
                                 
-                                if piece != None and piece.colour in 'WBMHFS' and piece.type != 'K':
-                                    pieces.append([x, y])
-                        
-                        for piece in random.sample(pieces, len(pieces) // 2):
-                            board.remove_piece(piece[0], piece[1])
-                
-                case 'earthquake':
-                    for i in board.board:
-                        random.shuffle(i)
-                
-                case 'mirror dimension':
-                    for i in board.board:
-                        i.reverse()
-                
-                case 'casino royale':
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
+                                if piece != None and piece.type == 'P':
+                                    if piece.id not in moved_pieces:
+
+                                        if piece.colour == 'W':
+                                            if board.get_tile(x, y-1) == None:
+                                                board.move_piece(x, y, x, y-1)
+                                                
+                                                moved_pieces.append(piece.id)
+                                        else:
+                                            if board.get_tile(x, y+1) == None:
+                                                board.move_piece(x, y, x, y+1, False)
+                                            
+                                                moved_pieces.append(piece.id)
+                    
+                    case 'gravity' | 'inverted gravity':
+                        for _ in range(8):
+                            moved_pieces = []
+                            offset = 1 if current_choice.name.lower() == 'gravity' else -1
                             
-                            if piece != None and piece.type in 'PRNBQ':
-                                board.add_piece(piece.colour, random.choice('PRNBQ'), x, y)
-                
-                case 'extinction':
-                    for i in [random.choice('PRNBQ')]:
+                            for x in range(8):
+                                for y in range(8 - offset):
+                                    piece = board.get_tile(x, y)
+                                    
+                                    if piece != None and piece not in moved_pieces and board.get_tile(x, y+offset) == None:
+                                        board.move_piece(x, y, x, y+offset, False)
+                                        moved_pieces.append(piece)
+                    
+                    case 'hobbit dance':
+                        pawns = []
+                        
                         for x in range(8):
                             for y in range(8):
                                 piece = board.get_tile(x, y)
                                 
-                                if piece != None and piece.type == i:
+                                if piece != None and piece.type == 'P' and piece.id not in pawns:
+                                    pawns.append(piece.id)
+                                    
+                                    pos = board.random_tile(1)[0]
+                                    board.move_piece(x, y, pos[0], pos[1], False)
+                    
+                    case 'hobbit conglomerate':
+                        pawns = []
+                        
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                    
+                                if piece != None and piece.type == 'P' and piece.colour == 'W' if G.turn % 2 == 1 else 'B':
+                                    pawns.append([x, y])
+                        
+                        for i in random.sample(pawns, 4):
+                            board.remove_piece(i[0], i[1])
+                        
+                        for i in random.sample(pawns, 1):
+                            board.add_piece('W' if G.turn % 2 == 1 else 'B', 'Q', i[0], i[1])
+                    
+                    case 'hobbit tragedy':
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                
+                                if piece != None and piece.type == 'P':
                                     board.remove_piece(x, y)
-                
-                case 'trojan horse':
-                    knights = []
-                    for x in range(8):
-                        for y in range(8):
-                            piece = board.get_tile(x, y)
-                            
-                            if piece != None:
-                                if piece.colour == ('W' if G.turn % 2 == 1 else 'B') and piece.type == 'N':
-                                    knights.append(piece)
                     
-                    if knights:
-                        piece = random.sample(knights, 1)[0]
-                        
-                        board.remove_piece(piece.pos[0], piece.pos[1])
-                        pos = board.random_tile(1, random.randint(3, 5))
-                        
-                        for i in pos:
-                            board.add_piece('W' if G.turn % 2 == 1 else 'B', 'P', i[0], i[1])
-                
-                case 'free will':
-                    G.choice_count += 1
-                
-                case '1984':
-                    G.choice_count -= 1
-                
-                case 'chaos':
-                    G.choice_frequency = 1
-                
-                case 'cheater':
-                    G.total_turns -= 1; G.turn -= 1
-                    G.choice_cooldown = 2
-                
-                case 'take a breather':
-                    G.choice_cooldown = selected_choice.length + 1
-                
-                case 'evil and intimidating horse':
-                    G.horse_active = True
-                
-                case 'amnesia':
-                    board.board = deepcopy(G.old_board)
-                    G = deepcopy(G.old_game)
-                    board.game = G
-                    
-                    G.total_turns += 1
-                    G.turn = (G.total_turns % 2)
-                
-                case 'nevermind':
-                    for choice in G.active_choices:
-                        choice.length = 0
-                        
-                        if choice.name.lower() == 'standoff':
-                            G.marked_pieces.clear()
-                
-                case 'sniper rifle':
-                    if board.piece_count('B' if G.turn % 2 == 1 else 'W', 'PNBRQV'):
-                        while True:
-                            clear()
-                            choice = input(f'{"WHITE" if G.turn == 1 else "BLACK"}, Enter the coordinate of the piece you would like to kill:\n>> ').upper()
-                            user_input = list(choice)
-                            
-                            if len(user_input) == 2 and user_input[0] in 'ABCDEFGH' and user_input[1] in '12345678':
-                                user_input[0] = G.NUMERICCOORDS[user_input[0]]
-                                user_input[1] = 8 - int(user_input[1])
+                    case 'hobbit revolution':
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
                                 
-                                piece = board.get_tile(user_input[0], user_input[1])
+                                if piece != None and piece.type not in 'PK' and piece.colour in ['W', 'B']:
+                                    board.add_piece(piece.colour, 'P', piece.pos[0], piece.pos[1])
+                    
+                    case 'hobbit undercover':
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                
+                                if piece != None and piece.type == 'P':
+                                    board.add_piece(piece.colour, random.choice(['R', 'B', 'N']), piece.pos[0], piece.pos[1])
+                    
+                    case 'hobbit ascendance':
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                
+                                if piece != None and piece.type == 'P':
+                                    G.hobbAsc_pieces.append(piece.id)
+                    
+                    case 'medival war':
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                
+                                if piece != None and piece.type not in 'NK' and piece.colour in ['W', 'B']:
+                                    board.add_piece(piece.colour, 'N', piece.pos[0], piece.pos[1])
+                    
+                    case 'the crusades':
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                
+                                if piece != None and piece.type not in 'BK' and piece.colour in ['W', 'B']:
+                                    board.add_piece(piece.colour, 'B', piece.pos[0], piece.pos[1])
+                    
+                    case 'metropolis':
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                
+                                if piece != None and piece.type not in 'RK' and piece.colour in ['W', 'B']:
+                                    board.add_piece(piece.colour, 'R', piece.pos[0], piece.pos[1])
+                    
+                    case 'pirate token':
+                        if random.randint(1, 100) == 1:
+                            for x in range(8):
+                                for y in range(8):
+                                    piece = board.get_tile(x, y)
+                                    
+                                    if piece != None and piece.type not in 'QK' and piece.colour == 'W' if G.turn % 2 == 1 else 'B':
+                                        board.add_piece(piece.colour, 'Q', piece.pos[0], piece.pos[1])
+                    
+                    case 'watch where you walk':
+                        G.wwyw_tiles = board.random_tile(0, 5)
+                    
+                    case 'treasure chest':
+                        if board.piece_count(' ', ' '):
+                            pos = board.random_tile(1)[0]
+                            board.add_piece('TC', 'TC', pos[0], pos[1])
+                    
+                    case 'row swap':
+                        columns = [random.randint(0, 7), random.randint(0, 7)]
+                        board.board[columns[0]], board.board[columns[1]] = board.board[columns[1]], board.board[columns[0]]
+                    
+                    case 'the roooooook':
+                        if board.piece_count(' ', ' '):
+                            pos = board.random_tile(1, 1)[0]
+                            board.add_piece('W' if G.turn % 2 == 1 else 'B', 'R', pos[0], pos[1])
+                    
+                    case 'sacrifice the rook':
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                
+                                if piece != None and piece.type == 'R':
+                                    board.remove_piece(x, y)
+                    
+                    case 'regicide':
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                
+                                if piece != None and piece.type == 'Q':
+                                    board.remove_piece(x, y)
+                    
+                    case '45-degree rotation':
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                
+                                if piece != None and piece.type in 'RB':
+                                    board.add_piece(piece.colour, ('R' if piece.type == 'B' else 'B'), x, y)
+                    
+                    case 'they deserved it':
+                        if board.piece_count(' ', ' '):
+                            while True:
+                                pos = board.random_tile(2, 1)[0]
+                                
+                                if board.get_tile(pos[0], pos[1]).type != 'K':
+                                    break
+                            
+                            board.remove_piece(pos[0], pos[1])
+                    
+                    case 'promotion':
+                        pawns = []
+                        
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                
+                                if piece != None and piece.type == 'P':
+                                    pawns.append(piece)
+                        
+                        if len(pawns) >= 2:
+                            for pawn in random.sample(pawns, min(len(pawns), random.randint(2, 4))):
+                                board.add_piece(pawn.colour, 'N', pawn.pos[0], pawn.pos[1])
+                    
+                    case 'general election':
+                        if board.piece_count('', 'PNBRQV'):
+                            while True:
+                                pos = board.random_tile(2, 1)[0]
+                                
+                                if board.get_tile(pos[0], pos[1]).type not in 'KQ':
+                                    break
+                            
+                            piece = board.get_tile(pos[0], pos[1])
+                            board.add_piece(piece.colour, 'Q', pos[0], pos[1])
+                    
+                    case 'the royal family':
+                        if board.piece_count(' ', ' ') >= 2:
+                            tiles = board.random_tile(1, 2)
+                            
+                            for i in tiles:
+                                board.add_piece('W' if tiles.index(i) else 'B', 'K', i[0], i[1])
+                    
+                    case 'from the grave':
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                
+                                if piece != None and piece.colour == ('B' if G.turn % 2 == 1 else 'W') and piece.type == 'Q':
+                                    board.remove_piece(x, y)
+                    
+                    case 'nuke':
+                        piece = board.random_tile(n=2, count=1)[0]
+                        
+                        for i in G.BOMBEXPLOSIONRADIUS:
+                            if 0 <= piece[0] + i[0] < 8 and 0 <= piece[1] + i[1] < 8:
+                                board.remove_piece(piece[0] + i[0], piece[1] + i[1])
+                    
+                    case 'gambling':
+                        if random.random() < 0.5 and board.piece_count(' ', ' '):
+                            piece = board.random_tile(1)[0]
+                            board.add_piece('W' if G.turn % 2 == 1 else 'B', 'R', piece[0], piece[1])
+                        
+                        if random.random() < 0.25 and board.piece_count(' ', ' '):
+                            piece = board.random_tile(1)[0]
+                            board.add_piece('B' if G.turn % 2 == 1 else 'W', 'R', piece[0], piece[1])
+                    
+                    case 'the rapture':
+                        if board.piece_count('WBMHFS', 'PNBRQV') >= 2:
+                            pieces = []
+                            
+                            for x in range(8):
+                                for y in range(8):
+                                    piece = board.get_tile(x, y)
+                                    
+                                    if piece != None and piece.colour in 'WBMHFS' and piece.type != 'K':
+                                        pieces.append([x, y])
+                            
+                            for piece in random.sample(pieces, len(pieces) // 2):
+                                board.remove_piece(piece[0], piece[1])
+                    
+                    case 'earthquake':
+                        for i in board.board:
+                            random.shuffle(i)
+                    
+                    case 'mirror dimension':
+                        for i in board.board:
+                            i.reverse()
+                    
+                    case 'casino royale':
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                
+                                if piece != None and piece.type in 'PRNBQ':
+                                    board.add_piece(piece.colour, random.choice('PRNBQ'), x, y)
+                    
+                    case 'extinction':
+                        for i in [random.choice('PRNBQ')]:
+                            for x in range(8):
+                                for y in range(8):
+                                    piece = board.get_tile(x, y)
+                                    
+                                    if piece != None and piece.type == i:
+                                        board.remove_piece(x, y)
+                    
+                    case 'trojan horse':
+                        knights = []
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
                                 
                                 if piece != None:
-                                    if piece.colour in [('B' if G.turn == 1 else 'W'), 'WB'] and piece.type in 'PNBR':
-                                        board.remove_piece(user_input[0], user_input[1])
-                                        break
+                                    if piece.colour == ('W' if G.turn % 2 == 1 else 'B') and piece.type == 'N':
+                                        knights.append(piece)
+                        
+                        if knights:
+                            piece = random.sample(knights, 1)[0]
+                            
+                            board.remove_piece(piece.pos[0], piece.pos[1])
+                            pos = board.random_tile(1, random.randint(3, 5))
+                            
+                            for i in pos:
+                                board.add_piece('W' if G.turn % 2 == 1 else 'B', 'P', i[0], i[1])
+                    
+                    case 'free will':
+                        G.choice_count += 1
+                    
+                    case '1984':
+                        G.choice_count -= 1
+                    
+                    case 'chaos':
+                        G.choice_frequency = 1
+                    
+                    case 'cheater':
+                        G.total_turns -= 1; G.turn -= 1
+                        G.choice_cooldown = 2
+                    
+                    case 'take a breather':
+                        G.choice_cooldown = current_choice.length + 1
+                    
+                    case 'evil and intimidating horse':
+                        G.horse_active = True
+                    
+                    case 'amnesia':
+                        board.board = deepcopy(G.old_board)
+                        G = deepcopy(G.old_game)
+                        board.game = G
+                        
+                        G.total_turns += 1
+                        G.turn = (G.total_turns % 2)
+                    
+                    case 'nevermind':
+                        for choice in G.active_choices:
+                            choice.length = 0
+                            
+                            if choice.name.lower() == 'standoff':
+                                G.marked_pieces.clear()
+                    
+                    case 'sniper rifle':
+                        if board.piece_count('B' if G.turn % 2 == 1 else 'W', 'PNBRQV'):
+                            while True:
+                                clear()
+                                choice = input(f'{"WHITE" if G.turn == 1 else "BLACK"}, Enter the coordinate of the piece you would like to kill:\n>> ').upper()
+                                user_input = list(choice)
+                                
+                                if len(user_input) == 2 and user_input[0] in 'ABCDEFGH' and user_input[1] in '12345678':
+                                    user_input[0] = G.NUMERICCOORDS[user_input[0]]
+                                    user_input[1] = 8 - int(user_input[1])
+                                    
+                                    piece = board.get_tile(user_input[0], user_input[1])
+                                    
+                                    if piece != None:
+                                        if piece.colour in [('B' if G.turn == 1 else 'W'), 'WB'] and piece.type in 'PNBR':
+                                            board.remove_piece(user_input[0], user_input[1])
+                                            break
             
             picking_choice = False
         
