@@ -147,11 +147,6 @@ CHOICES = [
         length = [5, 7]
     ),
     Choice(
-        name = 'Blue Shell',
-        desc = 'Kills the highest value piece on the board, ignoring kings.',
-        length = 0
-    ),
-    Choice(
         name = 'Standoff',
         desc = f'Two random non-king pieces become marked. From now on, those pieces can only be killed by each other.{NEWLINE}(Marked pieces shown in pink)',
         length = -2
