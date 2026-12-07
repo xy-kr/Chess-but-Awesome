@@ -6,7 +6,7 @@ from pathlib import Path
 
 import _Game as Game
 
-BOARD_SIZE = 800
+BOARD_SIZE = 600
 PIECE_SIZE = BOARD_SIZE / 8
 
 # Initialise variables and board
@@ -90,9 +90,16 @@ def board_thread():
                         
                         filename = str(image_path / piece.colour.lower()) + '_' + G.PIECES[piece.type].lower() + '.png'
                         
-                        piece = py.image.load(filename)
-                        piece = py.transform.scale(piece, (PIECE_SIZE, PIECE_SIZE))
-                        screen.blit(piece, (x*PIECE_SIZE, y*PIECE_SIZE))
+                        piece_image = py.image.load(filename)
+                        piece_image = py.transform.scale(piece_image, (PIECE_SIZE, PIECE_SIZE))
+                        screen.blit(piece_image, (x*PIECE_SIZE, y*PIECE_SIZE))
+                        
+                        if piece.id in G.targeted_pieces:
+                            filename = image_path / 'target.png'
+                            
+                            tile = py.image.load(filename)
+                            tile = py.transform.scale(tile, (PIECE_SIZE, PIECE_SIZE))
+                            screen.blit(tile, (x*PIECE_SIZE, y*PIECE_SIZE))
             
             if G.horse_active:
                 filename = image_path / 'horse.png'
@@ -415,7 +422,7 @@ while not G.game_finished:
                 
                 case 'mind control':
                     if board.piece_count('B' if G.turn % 2 == 1 else 'W', 'PNBRQV'):
-                        pos = board.random_tile(2)[0][0]
+                        pos = board.random_tile(2)[0]
                         piece = board.get_tile(pos[0], pos[1])
                         piece.colour = 'B' if G.turn % 2 == 1 else 'W'
                 
@@ -439,13 +446,23 @@ while not G.game_finished:
                             pieces = board.random_tile(n=2, count=2)
                             pieces = [board.get_tile(i[0], i[1]) for i in pieces]
                             
-                            if all([(piece.type != 'K') for piece in pieces]):
+                            if all([(piece.type != 'K' and piece.colour in 'WB') for piece in pieces]):
                                 if pieces[0].colour != pieces[1].colour:
                                 
                                     for piece in pieces:
                                         G.marked_pieces.append(piece.id)
                                     
                                     break
+                
+                case 'wanted!':
+                    if board.piece_count('B' if G.turn % 2 == 1 else 'W', 'PNBRQV'):
+                        while True:
+                            piece = board.random_tile(n=2, count=1)[0]
+                            piece = board.get_tile(piece[0], piece[1])
+                            
+                            if piece.type != 'K' and piece.colour == 'B' if G.turn % 2 == 1 else 'W':
+                                G.targeted_pieces.append(piece.id)
+                                break
                 
                 case 'march of the pawnguins':
                     moved_pieces = []
@@ -637,7 +654,7 @@ while not G.game_finished:
                                 pawns.append(piece)
                     
                     if len(pawns) >= 2:
-                        for pawn in random.sample(pawns, max(len(pawns, random.randint(2, 4)))):
+                        for pawn in random.sample(pawns, min(len(pawns), random.randint(2, 4))):
                             board.add_piece(pawn.colour, 'N', pawn.pos[0], pawn.pos[1])
                 
                 case 'general election':
@@ -891,6 +908,24 @@ while not G.game_finished:
                         
                         for choice in G.active_choices:
                             if choice.name.lower() == 'standoff':
+                                G.active_choices.remove(choice)
+                                break
+                
+                case 'wanted!':
+                    bounty_active = False
+                    for x in range(8):
+                        for y in range(8):
+                            piece = board.get_tile(x, y)
+                            
+                            if piece != None and piece.id in G.targeted_pieces:
+                                bounty_active = True
+                                break
+                    
+                    if not bounty_active:
+                        G.targeted_pieces.clear()
+                        
+                        for choice in G.active_choices:
+                            if choice.name.lower() == 'wanted!':
                                 G.active_choices.remove(choice)
                                 break
                 

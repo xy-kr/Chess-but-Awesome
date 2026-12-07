@@ -147,8 +147,18 @@ CHOICES = [
         length = [5, 7]
     ),
     Choice(
+        name = 'Blue Shell',
+        desc = 'Kills the highest value piece on the board, ignoring kings.',
+        length = 0
+    ),
+    Choice(
         name = 'Standoff',
         desc = f'Two random non-king pieces become marked. From now on, those pieces can only be killed by each other.{NEWLINE}(Marked pieces shown in pink)',
+        length = -2
+    ),
+    Choice(
+        name = 'Wanted!',
+        desc = f'A random enemy non-king piece gets a bounty. If that piece is killed, gain an extra turn and{NEWLINE}promote the capturing piece to a queen.',
         length = -2
     ),
     Choice(
@@ -250,6 +260,11 @@ CHOICES = [
         name = 'Row Swap',
         desc = 'Two rows are swapped.',
         length = 0
+    ),
+    Choice(
+        name = 'Genocide',
+        desc = 'If a move you make does not capture a piece, the piece you moved is killed.',
+        length = [4, 5]
     ),
     Choice(
         name = 'THE ROOOOOOOK',

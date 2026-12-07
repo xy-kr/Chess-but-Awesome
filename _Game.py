@@ -138,7 +138,7 @@ If both colour and type are a space, returns the number of empty squares.'''
         self.pieces_created += 1
 
     def move_piece(self, start_x, start_y, dest_x, dest_y, affect_choices=True):
-        '''Moves a pieces from (start_x, start_y) to (dest_x, dest_y).'''
+        '''Moves a piece from (start_x, start_y) to (dest_x, dest_y).'''
         
         piece = self.get_tile(start_x, start_y)
         destination = self.get_tile(dest_x, dest_y)
@@ -147,6 +147,9 @@ If both colour and type are a space, returns the number of empty squares.'''
             return False
         
         if any((i < 0 or i > 7) for i in [start_x, start_y, dest_x, dest_y]):
+            return False
+        
+        if piece.id in self.game.last_moved_pieces:
             return False
             
         self.board[start_y][start_x] = None
@@ -237,6 +240,19 @@ If both colour and type are a space, returns the number of empty squares.'''
             # Promote any piece that lands on a chest
             if destination.type == 'TC':
                 piece.type = 'Q'
+            
+            # Claim bounty of any targeted piece
+            if destination.id in self.game.targeted_pieces:
+                piece.type = 'Q'
+                
+                self.game.total_turns -= 1; self.game.turn -= 1
+                self.game.choice_cooldown += (1 if self.game.choice_cooldown != 0 else 2)
+        
+        elif affect_choices:
+            for choice in self.game.active_choices:
+                match choice.name.lower():
+                    case 'genocide':
+                        self.remove_piece(dest_x, dest_y)
         
         # General movement effects
         if affect_choices:
@@ -368,6 +384,7 @@ class Game:
         self.track_pos = None
         self.white_sacrifices = 0
         self.black_sacrifices = 0
+        self.targeted_pieces = []
         
         self.total_turns = 1
         self.turn = 1
