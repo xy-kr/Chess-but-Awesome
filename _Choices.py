@@ -490,7 +490,12 @@ CHOICES = [
         name = 'THE MIMIC!!!!',
         desc = 'Turns into a random other effect.',
         length = 0
-    )
+    ),
+    Choice(
+        name = 'Pandora\'s Box',
+        desc = 'Activates 2-5 random other choices. Have fun!',
+        length = 0
+    ),
 ]
 
 def choices():
