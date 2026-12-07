@@ -148,9 +148,6 @@ If both colour and type are a space, returns the number of empty squares.'''
         
         if any((i < 0 or i > 7) for i in [start_x, start_y, dest_x, dest_y]):
             return False
-        
-        if piece.id in self.game.last_moved_pieces:
-            return False
             
         self.board[start_y][start_x] = None
         
