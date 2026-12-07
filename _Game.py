@@ -394,3 +394,4 @@ class Game:
                 return choice
         
         return -1
+
