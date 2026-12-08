@@ -213,7 +213,9 @@ while not G.game_finished:
                                     if piece != None and piece.id == i:
                                         for i in G.BOMBEXPLOSIONRADIUS:
                                             if 0 <= piece.pos[0] + i[0] < 8 and 0 <= piece.pos[1] + i[1] < 8:
-                                                board.remove_piece(piece.pos[0] + i[0], piece.pos[1] + i[1])      
+                                                board.remove_piece(piece.pos[0] + i[0], piece.pos[1] + i[1])
+                        
+                        G.hotPotato_pieces.clear()
                     
                     case 'the trolley problem':
                         for x in range(8):
@@ -304,7 +306,7 @@ while not G.game_finished:
                     print(f'''{i}. {choice.name} ({(str(choice.length) + ' turns') if max(1, choice.length) == choice.length else 'Instant' if choice.length == 0 else 'Permanent'})\n   {choice.desc}\n''')
                     
                 choice = input('>> ') + '_.'
-                if choice[0] in '123':
+                if choice[0] in [str(i) for i in range(1, G.choice_count+1)]:
                     choice = int(choice[0]) - 1
                     picked_choice = True
                 
@@ -353,7 +355,13 @@ while not G.game_finished:
                 match current_choice.name.lower():
                     case 'hot potato':
                         if board.piece_count(type='NBRQ'):
-                            G.hotPotato_pieces.append(piece.id)
+                            while True:
+                                piece = board.random_tile(2)[0]
+                                piece = board.get_tile(piece[0], piece[1])
+                                
+                                if piece.type in 'NBRQ' and piece.colour in 'WB':
+                                    G.hotPotato_pieces.append(piece.id)
+                                    break
                     
                     case 'sagittarius a*':
                         if board.piece_count(' ', ' '):
