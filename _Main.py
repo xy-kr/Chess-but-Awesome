@@ -36,6 +36,11 @@ def board_thread():
     base_dir = Path(__file__).resolve().parent
     image_path = base_dir / 'images'
     
+    def add_image(file, size, pos):
+        image = py.image.load(image_path / file)
+        image = py.transform.scale(image, (size, size))
+        screen.blit(image, (pos[0]*PIECE_SIZE, pos[1]*PIECE_SIZE))
+    
     running = True
     try:
         while running and not close_board:
@@ -43,77 +48,42 @@ def board_thread():
                 if event.type == py.QUIT:
                     running = False
             
-            # Load the background
-            bg = py.image.load(image_path / 'board.png')
-            bg = py.transform.scale(bg, (BOARD_SIZE, BOARD_SIZE))
-            screen.blit(bg, (0, 0))
+            add_image('board.png', BOARD_SIZE, [0, 0])
             
             for x in range(8):
                 for y in range(8):                
                     if [x, y] in G.wwyw_tiles:
-                        filename = image_path / 'watch_where_you_walk.png'
-                        
-                        tile = py.image.load(filename)
-                        tile = py.transform.scale(tile, (PIECE_SIZE, PIECE_SIZE))
-                        screen.blit(tile, (x*PIECE_SIZE, y*PIECE_SIZE))
+                        add_image('wwyw.png', PIECE_SIZE, [x, y])
                     
                     piece = board.get_tile(x, y)
                     
                     if G.track_pos != None and y == G.track_pos:
-                        filename = image_path / 'railway.png'
-                        
-                        tile = py.image.load(filename)
-                        tile = py.transform.scale(tile, (PIECE_SIZE, PIECE_SIZE))
-                        screen.blit(tile, (x*PIECE_SIZE, y*PIECE_SIZE))
+                        add_image('railway.png', PIECE_SIZE, [x, y])
                     
                     if piece != None:
                         if piece.id in G.res5_pieces + G.hobbAsc_pieces:
-                            filename = image_path / 'invincibility.png'
-                            
-                            tile = py.image.load(filename)
-                            tile = py.transform.scale(tile, (PIECE_SIZE, PIECE_SIZE))
-                            screen.blit(tile, (x*PIECE_SIZE, y*PIECE_SIZE))
+                            add_image('invincibility.png', PIECE_SIZE, [x, y])
                         
                         if piece.id in G.marked_pieces:
-                            filename = image_path / 'marked.png'
-                            
-                            tile = py.image.load(filename)
-                            tile = py.transform.scale(tile, (PIECE_SIZE, PIECE_SIZE))
-                            screen.blit(tile, (x*PIECE_SIZE, y*PIECE_SIZE))
+                            add_image('marked.png', PIECE_SIZE, [x, y])
                         
                         if piece.id in G.hotPotato_pieces:
-                            filename = image_path / 'hot_potato.png'
-                            
-                            tile = py.image.load(filename)
-                            tile = py.transform.scale(tile, (PIECE_SIZE, PIECE_SIZE))
-                            screen.blit(tile, (x*PIECE_SIZE, y*PIECE_SIZE))
+                            add_image('marked.png', PIECE_SIZE, [x, y])
                         
-                        filename = str(image_path / piece.colour.lower()) + '_' + G.PIECES[piece.type].lower() + '.png'
-                        
-                        piece_image = py.image.load(filename)
-                        piece_image = py.transform.scale(piece_image, (PIECE_SIZE, PIECE_SIZE))
-                        screen.blit(piece_image, (x*PIECE_SIZE, y*PIECE_SIZE))
+                        piece_image = str(image_path / piece.colour.lower()) + '_' + G.PIECES[piece.type].lower() + '.png'
+                        add_image(piece_image, PIECE_SIZE, [x, y])
                         
                         if piece.id in G.targeted_pieces:
-                            filename = image_path / 'target.png'
-                            
-                            tile = py.image.load(filename)
-                            tile = py.transform.scale(tile, (PIECE_SIZE, PIECE_SIZE))
-                            screen.blit(tile, (x*PIECE_SIZE, y*PIECE_SIZE))
+                            add_image('target.png', PIECE_SIZE, [x, y])
+                        
+                        if piece.id in G.lover_pieces:
+                            add_image('lover.png', PIECE_SIZE, [x, y])
             
             if G.horse_active:
-                filename = image_path / 'horse.png'
-                
-                tile = py.image.load(filename)
-                tile = py.transform.scale(tile, (BOARD_SIZE, BOARD_SIZE))
-                screen.blit(tile, (0, 0))
+                add_image('horse.png', BOARD_SIZE, [0, 0])
             
             if picking_choice:
-                filename = image_path / 'pick_choice.png'
-                
-                tile = py.image.load(filename)
-                tile = py.transform.scale(tile, (BOARD_SIZE, BOARD_SIZE))
-                screen.blit(tile, (0, 0))
+                add_image('pick_choice.png', BOARD_SIZE, [0, 0])
             
             win.flip()
     
@@ -192,7 +162,6 @@ while not G.game_finished:
                                 
                                 G.old_game = deepcopy(G)
                                 G.old_board = deepcopy(board.board)
-                                #G.old_choices = deepcopy(G.active_choices)
                                 
                                 board.move_piece(start_coords[0], start_coords[1], dest_coords[0], dest_coords[1])
                                 moved = True
@@ -241,6 +210,14 @@ while not G.game_finished:
                                 if piece != None and piece.colour == 'PE' == piece.type:
                                     board.remove_piece(x, y)
                     
+                    case 'weeping angel':
+                        for x in range(8):
+                            for y in range(8):
+                                piece = board.get_tile(x, y)
+                                
+                                if piece != None and piece.type == 'WA':
+                                    board.remove_piece(x, y)
+                    
                     case 'resistance v':
                         G.res5_pieces = []
                     
@@ -274,6 +251,9 @@ while not G.game_finished:
                     
                     case 'chaos':
                         G.choice_frequency = 3
+                    
+                    case 'speedrunning':
+                        G.promotion_rows = [0, 7]
                     
                     case 'evil and intimidating horse':
                         G.horse_active = False
@@ -433,6 +413,17 @@ while not G.game_finished:
                         if board.piece_count(' ', ' '):
                             pos = board.random_tile(1)[0]
                             board.add_piece('PO', 'PO', pos[0], pos[1])
+                    
+                    case 'love island':
+                        if board.piece_count('WB', 'PNBRQV') >= 3:
+                            for _ in range(min(board.piece_count('WB', 'PNBRQV'), random.randint(3, 5))):
+                                while True:
+                                    piece = board.random_tile(2)[0]
+                                    piece = board.get_tile(piece[0], piece[1])
+                                    
+                                    if piece.colour in 'WB' and piece.type in 'PNBRQV' and piece.id not in G.lover_pieces:
+                                        G.lover_pieces.append(piece.id)
+                                        break
                     
                     case 'switcharoo':
                         if board.piece_count() >= 2:
@@ -798,6 +789,9 @@ while not G.game_finished:
                     case 'take a breather':
                         G.choice_cooldown = current_choice.length + 1
                     
+                    case 'speedrunning':
+                        G.promotion_rows = [2, 5]
+                    
                     case 'evil and intimidating horse':
                         G.horse_active = True
                     
@@ -973,8 +967,8 @@ while not G.game_finished:
                 piece = board.get_tile(x, y)
                 
                 if piece != None and piece.type == 'P':
-                    if (piece.colour == 'W' and y == 0) or (piece.colour == 'B' and y == 7):
-                        board.add_piece(piece.colour, 'Q', x, y)
+                    if (piece.colour == 'W' and y <= G.promotion_rows[0]) or (piece.colour == 'B' and y >= G.promotion_rows[1]):
+                        piece.type = 'Q'
         
         G.total_turns += 1
         G.turn = (G.total_turns % 2)

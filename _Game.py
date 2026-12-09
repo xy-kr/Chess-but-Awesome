@@ -26,49 +26,7 @@ class Board:
         if self.game.active_choices:
             for choice in self.game.active_choices:
                 board_string += f"\n\n>> {choice.name} ({'Infinite' if choice.length == -2 else choice.length} Turns Left)\n   {choice.desc}"
-        
-        '''
-        board_string += '\n\n   A B C D E F G H\n\n'
-        for y in range(8):
-            row = str(8 - y) + '  '
-            for x in range(8):
-                piece = self.get_tile(x, y)
-                bgcolour = '' 
-                fgcolour = ''
-                text = ''
-                
-                if piece is None:
-                    text = '-'
-                    fgcolour = self.game.COLOURS['dark_grey']
-                else:
-                    text = piece.type
-                    
-                    if piece.id in (self.game.res5_pieces + self.game.hobbAsc_pieces):
-                        bgcolour = self.game.BGCOLOURS['green']
-                    
-                    elif piece.id in self.game.marked_pieces:
-                        bgcolour = self.game.BGCOLOURS['pink']
-                    
-                    if piece.colour == 'W':
-                        fgcolour = self.game.COLOURS['white']
-                    elif piece.colour == 'B':
-                        fgcolour = self.game.COLOURS['grey']
-                    
-                    elif piece.colour == 'WB':
-                        fgcolour = self.game.COLOURS['red']
-                    
-                    elif piece.colour == 'H':
-                        fgcolour = self.game.COLOURS['black']
-                    elif piece.colour == 'M':
-                        fgcolour = self.game.COLOURS['red']
-                
-                if [x, y] in self.game.wwyw_tiles:
-                    bgcolour = self.game.BGCOLOURS['blue']
-                        
-                row += f'{bgcolour}{fgcolour}{text}\x1b[0m '
-            board_string += f'{row}\n'
-        
-        '''
+
         return board_string
 
     def get_tile(self, x, y):
@@ -244,7 +202,19 @@ If both colour and type are a space, returns the number of empty squares.'''
                 
                 self.game.total_turns -= 1; self.game.turn -= 1
                 self.game.choice_cooldown += (1 if self.game.choice_cooldown != 0 else 2)
+            
+            # Kill all lovers if destination is a lover
+            if destination.id in self.game.lover_pieces:
+                for x in range(8):
+                    for y in range(8):
+                        piece = self.get_tile(x, y)
+                        
+                        if piece != None and piece.id in self.game.lover_pieces:
+                            self.remove_piece(x, y)
+                
+                self.game.lover_pieces.clear()
         
+        # Non-capture effects
         elif affect_choices:
             for choice in self.game.active_choices:
                 match choice.name.lower():
@@ -255,6 +225,17 @@ If both colour and type are a space, returns the number of empty squares.'''
         if affect_choices:
             for choice in self.game.active_choices:
                 match choice.name.lower():
+                    case 'identity fraud':
+                        if random.random() < 0.5:
+                            pieces_list = list('PNBRQP')
+                            
+                            if piece.type in pieces_list:
+                                piece.type = pieces_list[pieces_list.index(piece.type)+1]
+                    
+                    case 'glass cannon':
+                        if piece.type == 'P':
+                            self.remove_piece(dest_x, dest_y)
+                    
                     case 'cardiac arrest':
                         if random.random() < 0.2:
                             self.remove_piece(dest_x, dest_y)
@@ -382,6 +363,9 @@ class Game:
         self.white_sacrifices = 0
         self.black_sacrifices = 0
         self.targeted_pieces = []
+        self.lover_pieces = []
+        
+        self.promotion_rows = [0, 7]
         
         self.total_turns = 1
         self.turn = 1

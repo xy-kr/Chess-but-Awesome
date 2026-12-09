@@ -102,6 +102,11 @@ CHOICES = [
         length = 0
     ),
     Choice(
+        name = 'Love Island',
+        desc = '3-5 random non-king pieces become lovers. When one lover is captured, all other lovers die too.',
+        length = 0
+    ),
+    Choice(
         name = 'Switcharoo',
         desc = 'Swaps two random pieces.',
         length = 0
@@ -115,6 +120,11 @@ CHOICES = [
         name = 'Level Up',
         desc = f'Capturing a piece converts the capturer upwards in quality.{NEWLINE}(Pawn > Knight > Bishop > Rook > Queen)',
         length = [4, 9]
+    ),
+    Choice(
+        name = 'Identity Fraud',
+        desc = f'Moving a piece has a 1/2 chance of upgrading the piece in quality.{NEWLINE}(Pawn > Knight > Bishop > Rook > Queen > Pawn)',
+        length = [4, 7]
     ),
     Choice(
         name = 'Wizard of Teleportation and Cruelty',
@@ -302,6 +312,21 @@ CHOICES = [
         length = [5, 8]
     ),
     Choice(
+        name = 'Long Legs',
+        desc = 'Pawns can move directly left and right.',
+        length = [5, 8]
+    ),
+    Choice(
+        name = 'Glass Skin',
+        desc = 'Pieces can jump over pieces of their own colour.',
+        length = [5, 9]
+    ),
+    Choice(
+        name = 'Glass Cannon',
+        desc = 'Pawns can move like queens, but destroy themselves after moving.',
+        length = [5, 9]
+    ),
+    Choice(
         name = 'They Deserved It',
         desc = 'One random non-king piece is killed.',
         length = 0
@@ -462,6 +487,11 @@ CHOICES = [
         length = [4, 8]
     ),
     Choice(
+        name = 'Speedrunning',
+        desc = 'Pawns promote 2 rows earlier.',
+        length = [7, 12]
+    ),
+    Choice(
         name = 'Killstreak',
         desc = 'If you capture a piece, gain another turn.',
         length = [3, 9]
@@ -470,11 +500,6 @@ CHOICES = [
         name = 'Evil and Intimidating Horse',
         desc = 'Adds a horse which blocks the board.',
         length = [3, 6]
-    ),
-    Choice(
-        name = 'Amnesia',
-        desc = 'Undoes the last turn.',
-        length = 0
     ),
     Choice(
         name = 'Thy End Is Now',
