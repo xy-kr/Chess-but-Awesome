@@ -6,7 +6,7 @@ from pathlib import Path
 
 import _Game as Game
 
-BOARD_SIZE = 800
+BOARD_SIZE = 600
 PIECE_SIZE = BOARD_SIZE / 8
 
 # Initialise variables and board
@@ -375,7 +375,7 @@ while not G.game_finished:
                     case 'schrodinger\'s piece':
                         if board.piece_count(' ', ' '):
                             pos = board.random_tile(1, 1)[0]
-                            board.add_piece('WB', 'N', pos[0], pos[1])
+                            board.add_piece('WB', random.choice('PNBRQ'), pos[0], pos[1])
                     
                     case 'bomb defusal expert':
                         if board.piece_count(' ', ' ') >= 2:

@@ -62,7 +62,7 @@ CHOICES = [
     ),
     Choice(
         name = 'Schrodinger\'s Piece',
-        desc = f'Adds a knight to a random unoccupied space. This knight can be controlled by both teams.',
+        desc = f'Adds a random piece to a random unoccupied space. This piece can be controlled by both teams.',
         length = 0
     ),
     Choice(
