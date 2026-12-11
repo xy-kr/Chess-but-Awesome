@@ -68,7 +68,7 @@ def board_thread():
                             add_image('marked.png', PIECE_SIZE, [x, y])
                         
                         if piece.id in G.hotPotato_pieces:
-                            add_image('marked.png', PIECE_SIZE, [x, y])
+                            add_image('hot_potato.png', PIECE_SIZE, [x, y])
                         
                         piece_image = str(image_path / piece.colour.lower()) + '_' + G.PIECES[piece.type].lower() + '.png'
                         add_image(piece_image, PIECE_SIZE, [x, y])
@@ -232,7 +232,7 @@ while not G.game_finished:
                         
                     case 'from the grave':
                         piece = board.random_tile(1)[0]
-                        board.add_piece('B' if G.turn % 2 == 1 else 'W', 'Q', piece[0], piece[1])
+                        board.add_piece('W' if G.turn % 2 == 1 else 'B', 'Q', piece[0], piece[1])
                     
                     case 'impending doom':
                         for x in range(8):
@@ -257,6 +257,15 @@ while not G.game_finished:
                     
                     case 'evil and intimidating horse':
                         G.horse_active = False
+                    
+                    case 'dementia':
+                        choices = G.active_choices
+                        
+                        board.board = deepcopy(G.dementia_board)
+                        G = deepcopy(G.dementia_game)
+                        
+                        G.active_choices = choices
+                        board.game = G
                 
                 G.active_choices.remove(choice)
         
@@ -302,32 +311,43 @@ while not G.game_finished:
             else:
                 selected_choice = choices[choice]
             
-            if selected_choice.name == 'THE MIMIC!!!!':
-                while True:
-                    selected_choice = copy(random.choice(G.CHOICES))
-                    
-                    if isinstance(selected_choice.length, list):
-                        selected_choice.length = random.randint(selected_choice.length[0], selected_choice.length[1])
-                    
-                    if selected_choice.name not in [i.name for i in G.active_choices]:
-                        break
-            
-            if selected_choice.name == 'Pandora\'s Box':
-                selected_choice = []
-                
-                for _ in range(random.randint(2, 5)):
-                    while True:
-                        choice = copy(random.choice(G.CHOICES))
-                        
-                        if isinstance(choice.length, list):
-                            choice.length = random.randint(choice.length[0], choice.length[1])
-                        
-                        if choice.name not in [i.name for i in G.active_choices] + ['THE MIMIC!!!!', 'Pandora\'s Box']:
-                            selected_choice.append(choice)
-                            break
-            
             if not isinstance(selected_choice, list):
                 selected_choice = [selected_choice]
+            
+            for current_choice in copy(G.active_choices):
+                if current_choice.name.lower() == 'double or nothing':
+                    selected_choice *= 2
+                    
+                    G.active_choices.remove(current_choice)
+            
+            for current_choice in copy(selected_choice):
+                if current_choice.name == 'THE MIMIC!!!!':
+                    while True:
+                        new_choice = copy(random.choice(G.CHOICES))
+                        
+                        if isinstance(new_choice.length, list):
+                            new_choice.length = random.randint(new_choice.length[0], new_choice.length[1])
+                        
+                        if new_choice.name not in [i.name for i in G.active_choices]:
+                            selected_choice.append(new_choice)
+                            selected_choice.remove(current_choice)
+                            break
+                    
+                    continue
+            
+                if current_choice.name == 'Pandora\'s Box':
+                    for _ in range(random.randint(2, 5)):
+                        while True:
+                            new_choice = copy(random.choice(G.CHOICES))
+                            
+                            if isinstance(new_choice.length, list):
+                                new_choice.length = random.randint(new_choice.length[0], new_choice.length[1])
+                            
+                            if new_choice.name not in [i.name for i in G.active_choices]:
+                                selected_choice.append(new_choice)
+                                break
+                    
+                    selected_choice.remove(current_choice)
             
             for current_choice in selected_choice:
                 G.active_choices.append(current_choice)
@@ -371,6 +391,12 @@ while not G.game_finished:
                                 
                                 if piece != None and piece.type == 'P':
                                     board.add_piece(piece.colour, 'V', piece.pos[0], piece.pos[1])
+                    
+                    case 'divine protection':
+                        if board.piece_count(' ', ' ') >= 2:
+                            pos = board.random_tile(1, 2)
+                            board.add_piece('W', 'GA', pos[0][0], pos[0][1])
+                            board.add_piece('B', 'GA', pos[1][0], pos[1][1])
                     
                     case 'schrodinger\'s piece':
                         if board.piece_count(' ', ' '):
@@ -437,10 +463,12 @@ while not G.game_finished:
                                 board.add_piece(piece.colour, piece.type, piece.pos[0], piece.pos[1])
                     
                     case 'mind control':
-                        if board.piece_count('B' if G.turn % 2 == 1 else 'W', 'PNBRQV'):
+                        if board.piece_count('B' if G.turn % 2 == 1 else 'W', ''):
                             pos = board.random_tile(2)[0]
                             piece = board.get_tile(pos[0], pos[1])
-                            piece.colour = 'B' if G.turn % 2 == 1 else 'W'
+                            
+                            if piece.colour == 'W' if G.turn % 2 == 1 else 'B':
+                                piece.colour = 'B' if G.turn % 2 == 1 else 'W'
                     
                     case 'resistance v':
                         if board.piece_count('W' if G.turn % 2 == 1 else 'B', 'PNBRQV') >= 2:
@@ -803,12 +831,16 @@ while not G.game_finished:
                         G.total_turns += 1
                         G.turn = (G.total_turns % 2)
                     
-                    case 'nevermind':
+                    case 'thy end is now':
                         for choice in G.active_choices:
                             choice.length = 0
                             
                             if choice.name.lower() == 'standoff':
                                 G.marked_pieces.clear()
+                    
+                    case 'dementia':
+                        G.dementia_game = deepcopy(G)
+                        G.dementia_board = deepcopy(board.board)
                     
                     case 'sniper rifle':
                         if board.piece_count('B' if G.turn % 2 == 1 else 'W', 'PNBRQV'):

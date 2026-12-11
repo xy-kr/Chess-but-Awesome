@@ -113,6 +113,17 @@ If both colour and type are a space, returns the number of empty squares.'''
         self.board[dest_y][dest_x] = piece
         
         if destination != None:
+            # Check if guardian angel is active
+            if self.piece_count(destination.colour, 'GA'):
+                for x in range(8):
+                    for y in range(8):
+                        ga_piece = self.get_tile(x, y)
+                        
+                        if ga_piece != None and ga_piece.colour == destination.colour and ga_piece.type == 'GA':
+                            self.remove_piece(x, y)
+                            piece.colour = destination.colour
+                            break
+            
             if affect_choices:
                 # Capture-based effects
                 for choice in self.game.active_choices:
@@ -194,7 +205,13 @@ If both colour and type are a space, returns the number of empty squares.'''
             
             # Promote any piece that lands on a chest
             if destination.type == 'TC':
-                piece.type = 'Q'
+                if random.random() >= 1.1:
+                    piece.type = 'Q'
+                
+                else:
+                    for i in self.game.BOMBEXPLOSIONRADIUS:
+                        if 0 <= piece.pos[0] + i[0] < 8 and 0 <= piece.pos[1] + i[1] < 8:
+                            self.remove_piece(piece.pos[0] + i[0], piece.pos[1] + i[1])
             
             # Claim bounty of any targeted piece
             if destination.id in self.game.targeted_pieces:
@@ -265,7 +282,6 @@ If both colour and type are a space, returns the number of empty squares.'''
     
     def remove_piece(self, x, y):
         '''Removes a piece from the board.'''
-        
         self.board[y][x] = None
 
     def setup(self):
@@ -320,10 +336,11 @@ class Game:
             'H': 'Black Hole',
             'M': 'Mine',
             'PE': 'Pentacle',
-            'WA': 'Angel',
+            'WA': 'Statue',
             'NO': 'Nothing',
             'PO': 'Portal',
-            'TC': 'Chest'
+            'TC': 'Chest',
+            'GA': 'Angel'
         }
         
         self.NUMERICCOORDS = {
@@ -364,6 +381,8 @@ class Game:
         self.black_sacrifices = 0
         self.targeted_pieces = []
         self.lover_pieces = []
+        self.dementia_game = None
+        self.dementia_board = None
         
         self.promotion_rows = [0, 7]
         

@@ -61,6 +61,13 @@ CHOICES = [
         length = 0
     ),
     Choice(
+        name = 'Divine Protection',
+        desc = f'Each team gains a guardian angel.{NEWLINE}' \
+               f'A guardian angel cannot move or be captured. When a piece of its colour is captured, the{NEWLINE}' \
+                'angel dies instead and the capturing piece is converted into the angel\'s colour.',
+        length = 0
+    ),
+    Choice(
         name = 'Schrodinger\'s Piece',
         desc = f'Adds a random piece to a random unoccupied space. This piece can be controlled by both teams.',
         length = 0
@@ -149,6 +156,11 @@ CHOICES = [
     Choice(
         name = 'Jousting',
         desc = 'Rooks can also move like knights, but cannot jump over other pieces.',
+        length = [4, 8]
+    ),
+    Choice(
+        name = 'Ricochet',
+        desc = 'Queens and bishops can bounce off of the edges of the board.',
         length = [4, 8]
     ),
     Choice(
@@ -258,7 +270,8 @@ CHOICES = [
     ),
     Choice(
         name = 'Treasure Chest',
-        desc = 'Adds a chest to the board. When a piece captures it, it is promoted into a queen.',
+        desc = f'Adds a chest to the board. When a piece captures it, it is promoted into a queen.{NEWLINE}' \
+                '(10% chance for the chest to blow up instead)',
         length = 0
     ),
     Choice(
@@ -319,6 +332,11 @@ CHOICES = [
     Choice(
         name = 'Glass Skin',
         desc = 'Pieces can jump over pieces of their own colour.',
+        length = [5, 9]
+    ),
+    Choice(
+        name = 'Glass Bones',
+        desc = 'Queens, Rooks and Bishop can only move up to 2 tiles per turn.',
         length = [5, 9]
     ),
     Choice(
@@ -505,6 +523,17 @@ CHOICES = [
         name = 'Thy End Is Now',
         desc = 'Sets all choice lengths to 0.',
         length = 0
+    ),
+    Choice(
+        name = 'Double or Nothing',
+        desc = f'The next activated choice triggers twice.{NEWLINE}(Some choices won\'t be affected)',
+        length = -2
+    ),
+    Choice(
+        name = 'Dementia',
+        desc = f'When this choice expires, revert to the current state of the board.{NEWLINE}' \
+                'Choices carry over.',
+        length = [5, 9]
     ),
     Choice(
         name = 'Sniper Rifle',
