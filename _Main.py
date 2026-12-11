@@ -464,11 +464,13 @@ while not G.game_finished:
                     
                     case 'mind control':
                         if board.piece_count('B' if G.turn % 2 == 1 else 'W', ''):
-                            pos = board.random_tile(2)[0]
-                            piece = board.get_tile(pos[0], pos[1])
-                            
-                            if piece.colour == 'W' if G.turn % 2 == 1 else 'B':
-                                piece.colour = 'B' if G.turn % 2 == 1 else 'W'
+                            while True:
+                                pos = board.random_tile(2)[0]
+                                piece = board.get_tile(pos[0], pos[1])
+                                
+                                if piece.colour == 'W' if G.turn % 2 == 1 else 'B':
+                                    piece.colour = 'B' if G.turn % 2 == 1 else 'W'
+                                    break
                     
                     case 'resistance v':
                         if board.piece_count('W' if G.turn % 2 == 1 else 'B', 'PNBRQV') >= 2:
