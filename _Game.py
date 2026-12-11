@@ -124,6 +124,11 @@ If both colour and type are a space, returns the number of empty squares.'''
                             piece.colour = destination.colour
                             break
             
+            # Check if piece is armoured
+            if destination.id in self.game.armoured_pieces:
+                self.board[dest_x][dest_y] = destination
+                self.game.armoured_pieces.remove(destination.id)
+            
             if affect_choices:
                 # Capture-based effects
                 for choice in self.game.active_choices:
@@ -164,11 +169,17 @@ If both colour and type are a space, returns the number of empty squares.'''
                         case 'second chance':
                             if random.randint(1, 2) == 1:
                                 pos = self.random_tile(1)[0]
-                                self.add_piece(destination.colour, destination.type, pos[0], pos[1])
+                                self.board[pos[0]][pos[1]] = destination
                         
                         case '+parry':
                             if random.random() < 0.25:
-                                self.add_piece(destination.colour, destination.type, dest_x, dest_y)
+                                self.board[dest_x][dest_y] = destination
+                        
+                        case 'pistol':
+                            if piece.type == 'P':
+                                if abs(start_y - dest_y) == 1:
+                                    self.board[start_x][start_y] = piece
+                                    self.remove_piece(dest_x, dest_y)
                         
                         case 'summoning ritual':
                             self.game.active_choices.remove(self.game.get_choice('Summoning Ritual'))
@@ -272,6 +283,22 @@ If both colour and type are a space, returns the number of empty squares.'''
                         if random.randint(1, 3) == 1:
                             pos = self.random_tile(1)[0]
                             self.move_piece(piece.pos[0], piece.pos[1], pos[0], pos[1])
+                    
+                    case 'driving in my car':
+                            if piece.type == 'R':
+                                if start_x != dest_x:
+                                    for x in range(min(start_x, dest_x), max(start_x, dest_x) + 1):
+                                        car_piece = self.get_tile(x, start_y)
+                                        
+                                        if car_piece is not None and car_piece.type == 'P':
+                                            self.remove_piece(x, start_y)
+                                
+                                elif start_y != dest_y:
+                                    for y in range(min(start_y, dest_y), max(start_y, dest_y) + 1):
+                                        car_piece = self.get_tile(start_x, y)
+                                        
+                                        if car_piece is not None and car_piece.type == 'P':
+                                            self.remove_piece(start_x, y)
         
         if destination != None and destination.type == 'M' and piece.type != 'A':
             for i in self.game.BOMBEXPLOSIONRADIUS:
@@ -360,6 +387,7 @@ class Game:
             [-1, -1], [ 0, -1], [ 1, -1]
         ]
         
+        # So many variables :skull:
         self.game_finished = False
         self.old_game = None 
         self.old_board = None
@@ -381,6 +409,8 @@ class Game:
         self.black_sacrifices = 0
         self.targeted_pieces = []
         self.lover_pieces = []
+        self.armoured_pieces = []
+        
         self.dementia_game = None
         self.dementia_board = None
         

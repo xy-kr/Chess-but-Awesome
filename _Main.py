@@ -71,6 +71,11 @@ def board_thread():
                             add_image('hot_potato.png', PIECE_SIZE, [x, y])
                         
                         piece_image = str(image_path / piece.colour.lower()) + '_' + G.PIECES[piece.type].lower() + '.png'
+                        
+                        if 'where are my glasses?' in [choice.name.lower() for choice in G.active_choices]:
+                            if piece.colour in 'WB':
+                                piece_image = str(image_path / piece.colour.lower()) + '_square.png'
+                                
                         add_image(piece_image, PIECE_SIZE, [x, y])
                         
                         if piece.id in G.targeted_pieces:
@@ -78,6 +83,9 @@ def board_thread():
                         
                         if piece.id in G.lover_pieces:
                             add_image('lover.png', PIECE_SIZE, [x, y])
+                        
+                        if piece.id in G.armoured_pieces:
+                            add_image('armoured.png', PIECE_SIZE, [x, y])
             
             if G.horse_active:
                 add_image('horse.png', BOARD_SIZE, [0, 0])
@@ -266,6 +274,9 @@ while not G.game_finished:
                         
                         G.active_choices = choices
                         board.game = G
+                        
+                        G.dementia_board = None
+                        G.dementia_game = None
                 
                 G.active_choices.remove(choice)
         
@@ -450,6 +461,16 @@ while not G.game_finished:
                                     if piece.colour in 'WB' and piece.type in 'PNBRQV' and piece.id not in G.lover_pieces:
                                         G.lover_pieces.append(piece.id)
                                         break
+                    
+                    case 'fortification':
+                        if board.piece_count('W' if G.turn % 2 == 1 else 'B', 'PNBRQV'):
+                            while True:
+                                piece = board.random_tile(2)[0]
+                                piece = board.get_tile(piece[0], piece[1])
+                                
+                                if piece.colour in 'W' if G.turn % 2 == 1 else 'B' and piece.type in 'PNBRQV' and piece.id not in G.armoured_pieces:
+                                    G.armoured_pieces.append(piece.id)
+                                    break
                     
                     case 'switcharoo':
                         if board.piece_count() >= 2:
@@ -844,7 +865,7 @@ while not G.game_finished:
                         G.dementia_game = deepcopy(G)
                         G.dementia_board = deepcopy(board.board)
                     
-                    case 'sniper rifle':
+                    case 'targeted attack':
                         if board.piece_count('B' if G.turn % 2 == 1 else 'W', 'PNBRQV'):
                             while True:
                                 clear()

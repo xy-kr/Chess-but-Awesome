@@ -114,6 +114,11 @@ CHOICES = [
         length = 0
     ),
     Choice(
+        name = 'Fortification',
+        desc = 'A random non-king friendly piece becomes armoured. It takes 2 captures to kill it.',
+        length = 0
+    ),
+    Choice(
         name = 'Switcharoo',
         desc = 'Swaps two random pieces.',
         length = 0
@@ -330,6 +335,11 @@ CHOICES = [
         length = [5, 8]
     ),
     Choice(
+        name = 'Team Killing',
+        desc = 'You can capture your own pieces.',
+        length = [12, 15]
+    ),
+    Choice(
         name = 'Glass Skin',
         desc = 'Pieces can jump over pieces of their own colour.',
         length = [5, 9]
@@ -450,6 +460,16 @@ CHOICES = [
         length = [4, 8]
     ),
     Choice(
+        name = 'Pistol',
+        desc = 'Pawns can capture pieces directly infront of them without moving.',
+        length = [6, 10]
+    ),
+    Choice(
+        name = 'Driving in my car',
+        desc = 'Rooks can capture pawns by moving through them.',
+        length = [6, 10]
+    ),
+    Choice(
         name = 'Earthquake',
         desc = 'Shuffles all rows.',
         length = 0
@@ -520,6 +540,11 @@ CHOICES = [
         length = [3, 6]
     ),
     Choice(
+        name = 'Where are my glasses?',
+        desc = 'Hides the pieces. (Colours are still visible)',
+        length = [2, 3]
+    ),
+    Choice(
         name = 'Thy End Is Now',
         desc = 'Sets all choice lengths to 0.',
         length = 0
@@ -536,7 +561,7 @@ CHOICES = [
         length = [5, 9]
     ),
     Choice(
-        name = 'Sniper Rifle',
+        name = 'Targeted Attack',
         desc = 'Pick an enemy\'s piece and kill it. Kings/queens excluded.',
         length = 0
     ),
