@@ -9,10 +9,11 @@ CHOICES TO ADD:
 
 
 class Choice:
-    def __init__(self, name, desc, length):
+    def __init__(self, name, desc, length, other={}):
         self.name = name
         self.desc = desc
         self.length = length
+        self.other = other
 
 NEWLINE = '\n   '
 CHOICES = [
@@ -129,6 +130,13 @@ CHOICES = [
         length = 0
     ),
     Choice(
+        name = 'Wololo',
+        desc = f'The player who picks this choice gets a one-time ability to kill an enemy piece of a chosen type.{NEWLINE}' \
+                '(The ability can be activeated by moving a piece onto its own square. Kings and queens are immune)',
+        length = -2,
+        other = {'colour': None}
+    ),
+    Choice(
         name = 'Level Up',
         desc = f'Capturing a piece converts the capturer upwards in quality.{NEWLINE}(Pawn > Knight > Bishop > Rook > Queen)',
         length = [4, 9]
@@ -142,6 +150,20 @@ CHOICES = [
         name = 'Wizard of Teleportation and Cruelty',
         desc = 'Every turn, a random piece is teleported to a random unoccupied tile.',
         length = [4, 7]
+    ),
+    Choice(
+        name = 'Blink',
+        desc = f'The player who picks this choice gets a one-time ability to randomly teleport a chosen piece.{NEWLINE}' \
+                '(The ability can be activated by moving a piece onto its own square)',
+        length = -2,
+        other = {'colour': None}
+    ),
+    Choice(
+        name = 'Draft',
+        desc = f'The Player who picks this choice gets a one-time ability to kill a chosen piece and spawn 3 friendly pawns.{NEWLINE}' \
+                '(The ability can be activated by moving a piece onto its own square)',
+        length = -2,
+        other = {'colour': None}
     ),
     Choice(
         name = 'Oestrogen',
@@ -417,7 +439,8 @@ CHOICES = [
     Choice(
         name = 'From The Grave',
         desc = 'All enemy queen(s) are killed. When this expires, the enemy team gains a queen.',
-        length = 5
+        length = [4, 8],
+        other = {'colour': None}
     ),
     Choice(
         name = 'Nuke',
@@ -428,6 +451,12 @@ CHOICES = [
         name = 'Gambling',
         desc = f'50% Chance for a free rook in a random empty square.{NEWLINE}Your opponent gets a 25% chance for the same thing.',
         length = 0
+    ),
+    Choice(
+        name = 'Lootboxes',
+        desc = f'Both players gain the ability to reroll a piece\'s type by moving onto its own square. {NEWLINE}' \
+                '(60% Pawn, 25% Bishop, 10% Rook, 5% Queen)',
+        length = [6, 8]
     ),
     Choice(
         name = 'Russian Roulette',
@@ -463,6 +492,13 @@ CHOICES = [
         name = 'Pistol',
         desc = 'Pawns can capture pieces directly infront of them without moving.',
         length = [6, 10]
+    ),
+    Choice(
+        name = 'Living Bomb',
+        desc = f'The player who picks this choice gets a one-time ability to blow up one of their pieces (selected piece stays alive).{NEWLINE}' \
+                '(The ability can be activated by moving a piece onto its own square)',
+        length = -2,
+        other = {'colour': None}
     ),
     Choice(
         name = 'Driving in my car',

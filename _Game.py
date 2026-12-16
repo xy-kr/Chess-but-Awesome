@@ -1,4 +1,5 @@
 import _Choices as Choices
+from copy import copy
 import random
 
 class Piece:
@@ -111,6 +112,64 @@ If both colour and type are a space, returns the number of empty squares.'''
         
         piece.pos = [dest_x, dest_y]
         self.board[dest_y][dest_x] = piece
+        
+        # Active Abilities
+        if [start_x, start_y] == [dest_x, dest_y]:
+            for choice in self.game.active_choices:
+                match choice.name.lower():
+                    case 'wololo':
+                        if piece.colour == choice.other['colour'] and piece.type in 'PNBRV':
+                            if self.piece_count('B' if piece.colour == 'W' else 'W', piece.type):
+                                while True:
+                                    pos = self.random_tile(2)[0]
+                                    pos = self.get_tile(pos[0], pos[1])
+                                    
+                                    if pos.colour == ('B' if piece.colour == 'W' else 'W') and pos.type == piece.type:
+                                        self.remove_piece(pos.pos[0], pos.pos[1])
+                                        break
+                                
+                                self.game.active_choices.remove(choice)
+
+                    case 'blink':
+                        if piece.colour == choice.other['colour']:
+                            if self.piece_count(' ', ' '):
+                                pos = self.random_tile(1)[0]
+                                
+                                self.move_piece(start_x, start_y, pos[0], pos[1], affect_choices=False)
+                                
+                                self.game.active_choices.remove(choice)
+                    
+                    case 'draft':
+                        if piece.colour == choice.other['colour'] and piece.type in 'NBRQV':
+                            self.remove_piece(start_x, start_y)
+                            
+                            pos = self.random_tile(1, min(self.piece_count(' ', ' '), 3))
+                            for i in pos:
+                                self.add_piece(choice.other['colour'], 'P', i[0], i[1])
+                            
+                            self.game.active_choices.remove(choice)
+                            
+                    case 'lootboxes':
+                        if random.randint(1, 100) <= 60:
+                            piece.type = 'P'
+                        
+                        elif random.randint(1, 40) <= 25:
+                            piece.type = 'B'
+                        
+                        elif random.randint(1, 15) <= 10:
+                            piece.type = 'R'
+                        
+                        else:
+                            piece.type = 'Q'
+                        
+                    case 'living bomb':
+                        if piece.colour == choice.other['colour']:
+                            for i in self.game.BOMBEXPLOSIONRADIUS:
+                                        if 0 <= piece.pos[0] + i[0] < 8 and 0 <= piece.pos[1] + i[1] < 8 and not (i[0] == 0 == i[1]):
+                                            self.remove_piece(piece.pos[0] + i[0], piece.pos[1] + i[1])
+                            
+                            self.game.active_choices.remove(choice)
+                            break
         
         if destination != None:
             # Check if guardian angel is active
@@ -404,7 +463,7 @@ class Game:
         self.wwyw_tiles = []
         self.hotPotato_pieces = []
         self.horse_active = False
-        self.track_pos = None
+        self.track_pos = []
         self.white_sacrifices = 0
         self.black_sacrifices = 0
         self.targeted_pieces = []
@@ -424,6 +483,6 @@ class Game:
         
         for choice in self.CHOICES:
             if choice.name.lower() == name.lower():
-                return choice
+                return copy(choice)
         
         return -1

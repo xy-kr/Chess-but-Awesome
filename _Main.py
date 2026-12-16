@@ -5,8 +5,9 @@ from copy import copy, deepcopy
 from pathlib import Path
 
 import _Game as Game
+import _Choices as Choices
 
-BOARD_SIZE = 600
+BOARD_SIZE = 800
 PIECE_SIZE = BOARD_SIZE / 8
 
 # Initialise variables and board
@@ -57,7 +58,7 @@ def board_thread():
                     
                     piece = board.get_tile(x, y)
                     
-                    if G.track_pos != None and y == G.track_pos:
+                    if G.track_pos != None and y in G.track_pos:
                         add_image('railway.png', PIECE_SIZE, [x, y])
                     
                     if piece != None:
@@ -174,7 +175,7 @@ while not G.game_finished:
                                 board.move_piece(start_coords[0], start_coords[1], dest_coords[0], dest_coords[1])
                                 moved = True
         
-        choices = G.active_choices
+        choices = copy(G.active_choices)
         for choice in choices:
             choice.length -= 1 if choice.length != -2 else 0
             
@@ -195,10 +196,11 @@ while not G.game_finished:
                         G.hotPotato_pieces.clear()
                     
                     case 'the trolley problem':
-                        for x in range(8):
-                            board.remove_piece(x, G.track_pos)
+                        for i in G.track_pos:
+                            for x in range(8):
+                                board.remove_piece(x, i)
                         
-                        G.track_pos = None
+                        G.track_pos = []
                     
                     case 'an offering':
                         for i in range(2):
@@ -240,7 +242,7 @@ while not G.game_finished:
                         
                     case 'from the grave':
                         piece = board.random_tile(1)[0]
-                        board.add_piece('W' if G.turn % 2 == 1 else 'B', 'Q', piece[0], piece[1])
+                        board.add_piece(choice.other['colour'], 'Q', piece[0], piece[1])
                     
                     case 'impending doom':
                         for x in range(8):
@@ -267,7 +269,7 @@ while not G.game_finished:
                         G.horse_active = False
                     
                     case 'dementia':
-                        choices = G.active_choices
+                        choices = deepcopy(G.active_choices)
                         
                         board.board = deepcopy(G.dementia_board)
                         G = deepcopy(G.dementia_game)
@@ -327,7 +329,9 @@ while not G.game_finished:
             
             for current_choice in copy(G.active_choices):
                 if current_choice.name.lower() == 'double or nothing':
-                    selected_choice *= 2
+                    
+                    # This was googled (the original broke)
+                    selected_choice.extend([copy(i) for i in selected_choice])
                     
                     G.active_choices.remove(current_choice)
             
@@ -434,7 +438,13 @@ while not G.game_finished:
                             board.add_piece('F', 'F', pos[0], pos[1])
                     
                     case 'the trolley problem':
-                        G.track_pos = random.randint(2, 5)
+                        if len(G.track_pos) < 4:
+                            while True:
+                                pos = random.randint(2, 5)
+                                
+                                if pos not in G.track_pos:
+                                    G.track_pos.append(pos)
+                                    break
                     
                     case 'an offering':
                         if board.piece_count(' ', ' '):
@@ -492,6 +502,15 @@ while not G.game_finished:
                                 if piece.colour == 'W' if G.turn % 2 == 1 else 'B':
                                     piece.colour = 'B' if G.turn % 2 == 1 else 'W'
                                     break
+                    
+                    case 'wololo':
+                        current_choice.other['colour'] = 'W' if G.turn % 2 == 1 else 'B'
+                    
+                    case 'blink':
+                        current_choice.other['colour'] = 'W' if G.turn % 2 == 1 else 'B'
+                    
+                    case 'draft':
+                        current_choice.other['colour'] = 'W' if G.turn % 2 == 1 else 'B'
                     
                     case 'resistance v':
                         if board.piece_count('W' if G.turn % 2 == 1 else 'B', 'PNBRQV') >= 2:
@@ -743,6 +762,8 @@ while not G.game_finished:
                                 board.add_piece('W' if tiles.index(i) else 'B', 'K', i[0], i[1])
                     
                     case 'from the grave':
+                        current_choice.other['colour'] = 'B' if G.turn % 2 == 1 else 'W'
+                        
                         for x in range(8):
                             for y in range(8):
                                 piece = board.get_tile(x, y)
@@ -779,6 +800,9 @@ while not G.game_finished:
                             
                             for piece in random.sample(pieces, len(pieces) // 2):
                                 board.remove_piece(piece[0], piece[1])
+                    
+                    case 'living bomb':
+                        current_choice.other['colour'] = 'W' if G.turn % 2 == 1 else 'B'
                     
                     case 'earthquake':
                         for i in board.board:
