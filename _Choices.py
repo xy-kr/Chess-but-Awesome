@@ -159,7 +159,7 @@ CHOICES = [
         other = {'colour': None}
     ),
     Choice(
-        name = 'Draft',
+        name = 'Fragmentation',
         desc = f'The Player who picks this choice gets a one-time ability to kill a chosen piece and spawn 3 friendly pawns.{NEWLINE}' \
                 '(The ability can be activated by moving a piece onto its own square)',
         length = -2,
@@ -286,7 +286,7 @@ CHOICES = [
         length = 0
     ),
     Choice(
-        name = 'Pirate Token',
+        name = 'The Lottery',
         desc = '1/100 Chance to convert all your non-king pieces into queens.',
         length = 0
     ),
@@ -501,7 +501,7 @@ CHOICES = [
         other = {'colour': None}
     ),
     Choice(
-        name = 'Driving in my car',
+        name = 'Steamroller',
         desc = 'Rooks can capture pawns by moving through them.',
         length = [6, 10]
     ),

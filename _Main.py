@@ -509,7 +509,7 @@ while not G.game_finished:
                     case 'blink':
                         current_choice.other['colour'] = 'W' if G.turn % 2 == 1 else 'B'
                     
-                    case 'draft':
+                    case 'fragmentation':
                         current_choice.other['colour'] = 'W' if G.turn % 2 == 1 else 'B'
                     
                     case 'resistance v':
@@ -669,7 +669,7 @@ while not G.game_finished:
                                 if piece != None and piece.type not in 'RK' and piece.colour in ['W', 'B']:
                                     board.add_piece(piece.colour, 'R', piece.pos[0], piece.pos[1])
                     
-                    case 'pirate token':
+                    case 'the lottery':
                         if random.randint(1, 100) == 1:
                             for x in range(8):
                                 for y in range(8):

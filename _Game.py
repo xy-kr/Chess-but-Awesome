@@ -343,7 +343,7 @@ If both colour and type are a space, returns the number of empty squares.'''
                             pos = self.random_tile(1)[0]
                             self.move_piece(piece.pos[0], piece.pos[1], pos[0], pos[1])
                     
-                    case 'driving in my car':
+                    case 'steamroller':
                             if piece.type == 'R':
                                 if start_x != dest_x:
                                     for x in range(min(start_x, dest_x), max(start_x, dest_x) + 1):
