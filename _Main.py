@@ -52,7 +52,8 @@ def board_thread():
             add_image('board.png', BOARD_SIZE, [0, 0])
             
             for x in range(8):
-                for y in range(8):                
+                for y in range(8):
+                                        
                     if [x, y] in G.wwyw_tiles:
                         add_image('wwyw.png', PIECE_SIZE, [x, y])
                     
@@ -191,9 +192,12 @@ while not G.game_finished:
                                     if piece != None and piece.id == i:
                                         for i in G.BOMBEXPLOSIONRADIUS:
                                             if 0 <= piece.pos[0] + i[0] < 8 and 0 <= piece.pos[1] + i[1] < 8:
-                                                board.remove_piece(piece.pos[0] + i[0], piece.pos[1] + i[1])
+                                                board.remove_piece(piece.pos[0] + i[0], piece.pos[1] + i[1], True)
                         
                         G.hotPotato_pieces.clear()
+                    
+                    case 'flammable gas':
+                        [[x, y] for x in range(-1, 2) for y in range(-1, 2)]
                     
                     case 'the trolley problem':
                         for i in G.track_pos:
@@ -395,9 +399,11 @@ while not G.game_finished:
                     
                     case 'minesweeper':
                         mine_count = random.randint(2, 5)
-                        if board.piece_count(' ', ' ') >= mine_count:
-                            for i in board.random_tile(n=1, count=random.randint(2, 5)):
-                                board.add_piece('M', 'M', i[0], i[1])
+                        for i in board.random_tile(n=1, count=min(board.piece_count(' ', ' '), random.randint(2, 5))):
+                            board.add_piece('M', 'M', i[0], i[1])
+                    
+                    case 'flammable gas':
+                        G.BOMBEXPLOSIONRADIUS = [[x, y] for x in range(-2, 3) for y in range(-2, 3)]
                     
                     case 'ragnarok':
                         for x in range(8):
@@ -499,17 +505,23 @@ while not G.game_finished:
                                 pos = board.random_tile(2)[0]
                                 piece = board.get_tile(pos[0], pos[1])
                                 
-                                if piece.colour == 'W' if G.turn % 2 == 1 else 'B':
-                                    piece.colour = 'B' if G.turn % 2 == 1 else 'W'
+                                if piece.colour == ('B' if G.turn % 2 == 1 else 'W') and piece.type != 'K':
+                                    piece.colour = 'W' if G.turn % 2 == 1 else 'B'
                                     break
                     
                     case 'wololo':
+                        current_choice.other['colour'] = 'W' if G.turn % 2 == 1 else 'B'
+                    
+                    case 'airstrike':
                         current_choice.other['colour'] = 'W' if G.turn % 2 == 1 else 'B'
                     
                     case 'blink':
                         current_choice.other['colour'] = 'W' if G.turn % 2 == 1 else 'B'
                     
                     case 'fragmentation':
+                        current_choice.other['colour'] = 'W' if G.turn % 2 == 1 else 'B'
+                    
+                    case 'bail out':
                         current_choice.other['colour'] = 'W' if G.turn % 2 == 1 else 'B'
                     
                     case 'resistance v':
@@ -776,7 +788,7 @@ while not G.game_finished:
                         
                         for i in G.BOMBEXPLOSIONRADIUS:
                             if 0 <= piece[0] + i[0] < 8 and 0 <= piece[1] + i[1] < 8:
-                                board.remove_piece(piece[0] + i[0], piece[1] + i[1])
+                                board.remove_piece(piece[0] + i[0], piece[1] + i[1], True)
                     
                     case 'gambling':
                         if random.random() < 0.5 and board.piece_count(' ', ' '):
@@ -811,6 +823,16 @@ while not G.game_finished:
                     case 'mirror dimension':
                         for i in board.board:
                             i.reverse()
+                    
+                    case 'tectonic shift':
+                        for _ in range(random.randint(1, 8)):
+                            for y in range(8):
+                                board.board[y] = [board.board[y][-1]] + board.board[y][:-1]
+                                
+                                for x in range(8):
+                                    piece = board.get_tile(x, y)
+                                    if piece is not None:
+                                        piece.pos = [x, y]
                     
                     case 'casino royale':
                         for x in range(8):
@@ -949,9 +971,9 @@ while not G.game_finished:
                         board.move_piece(x, y, x + offset[0], y + offset[1])
                         moved_rats.append(piece.id)
                 
-                if piece != None and piece.type == 'S':
+                if piece != None and piece.type == 'S' and piece.id not in moved_snakes:
                     while True:
-                        pos = random.choice(G.BOMBEXPLOSIONRADIUS)
+                        pos = random.choice(G.SNAKEMOVEMENT)
                         
                         if (0 <= x + pos[0] <= 7) and (0 <= y + pos[1] <= 7):
                             break
@@ -969,7 +991,7 @@ while not G.game_finished:
                             alone = True
                             
                             if piece2 != None and piece2.colour in 'WB':
-                                for k in G.BOMBEXPLOSIONRADIUS:
+                                for k in G.SNAKEMOVEMENT:
                                     if not (k[0] == 0 == k[1]):
                                         if board.get_tile(i+k[0], j+k[1]) != None and board.get_tile(i+k[0], j+k[1]).colour == piece2.colour:
                                             alone = False
@@ -1045,7 +1067,7 @@ while not G.game_finished:
             for y in range(8):
                 piece = board.get_tile(x, y)
                 
-                if piece != None and piece.type == 'P':
+                if piece != None and piece.type in ('PN' if 'horse race' in [choice.name.lower() for choice in G.active_choices] else 'P'):
                     if (piece.colour == 'W' and y <= G.promotion_rows[0]) or (piece.colour == 'B' and y >= G.promotion_rows[1]):
                         piece.type = 'Q'
         

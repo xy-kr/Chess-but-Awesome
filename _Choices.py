@@ -56,6 +56,11 @@ CHOICES = [
         length = [5, 10]
     ),
     Choice(
+        name = 'Flammable Gas',
+        desc = 'Explosions will take place in a 5*5 area instead of a 3*3.',
+        length = [9, 16]
+    ),
+    Choice(
         name = 'Ragnarok',
         desc = f'Converts all pawns into vikings.{NEWLINE}' \
                 'A viking can move either 1 or 2 spaces left, right, up or down, or 1 space diagonally.',
@@ -152,6 +157,13 @@ CHOICES = [
         length = [4, 7]
     ),
     Choice(
+        name = 'Airstrike',
+        desc = f'The player who picks this choice gets a one-time ability to drop a bomb on the enemy side of the board.{NEWLINE}' \
+                '(The ability can be activated by moving a piece onto its own square)',
+        length = -2,
+        other = {'colour': None}
+    ),
+    Choice(
         name = 'Blink',
         desc = f'The player who picks this choice gets a one-time ability to randomly teleport a chosen piece.{NEWLINE}' \
                 '(The ability can be activated by moving a piece onto its own square)',
@@ -160,8 +172,15 @@ CHOICES = [
     ),
     Choice(
         name = 'Fragmentation',
-        desc = f'The Player who picks this choice gets a one-time ability to kill a chosen piece and spawn 3 friendly pawns.{NEWLINE}' \
+        desc = f'The player who picks this choice gets a one-time ability to kill a chosen non-pawn piece and spawn 3 friendly pawns.{NEWLINE}' \
                 '(The ability can be activated by moving a piece onto its own square)',
+        length = -2,
+        other = {'colour': None}
+    ),
+    Choice(
+        name = 'Bail Out',
+        desc = f'The player who picks this choice gets a one-time ability to move their king to the back row, if possible.{NEWLINE}' \
+                '(The ability can be activated by moving the king onto its own square)',
         length = -2,
         other = {'colour': None}
     ),
@@ -516,6 +535,11 @@ CHOICES = [
         length = 0
     ),
     Choice(
+        name = 'Tectonic Shift',
+        desc = 'Shifts the board randomly left or right.',
+        length = 0
+    ),
+    Choice(
         name = 'Summoning Ritual',
         desc = f'When this expires, add a friendly queen to a random space on the board.{NEWLINE}Disables if any piece dies before this expires.',
         length = 5
@@ -564,6 +588,11 @@ CHOICES = [
         name = 'Speedrunning',
         desc = 'Pawns promote 2 rows earlier.',
         length = [7, 12]
+    ),
+    Choice(
+        name = 'Horse Race',
+        desc = 'Knights can promote like pawns.',
+        length = [6, 9]
     ),
     Choice(
         name = 'Killstreak',

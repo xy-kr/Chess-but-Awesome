@@ -129,6 +129,19 @@ If both colour and type are a space, returns the number of empty squares.'''
                                         break
                                 
                                 self.game.active_choices.remove(choice)
+                                break
+                    
+                    case 'airstrike':
+                        if piece.colour == choice.other['colour']:
+                            pos = []
+                            
+                            for x in range(8):
+                                for y in (range(0, 4) if choice.other['colour'] == 'W' else range(5, 8)):
+                                    if self.get_tile(x, y) == None:
+                                        pos.append([x, y])
+                            
+                            pos = random.choice(pos)
+                            self.add_piece('M', 'M', pos[0], pos[1])
 
                     case 'blink':
                         if piece.colour == choice.other['colour']:
@@ -138,8 +151,9 @@ If both colour and type are a space, returns the number of empty squares.'''
                                 self.move_piece(start_x, start_y, pos[0], pos[1], affect_choices=False)
                                 
                                 self.game.active_choices.remove(choice)
+                                break
                     
-                    case 'draft':
+                    case 'fragmentation':
                         if piece.colour == choice.other['colour'] and piece.type in 'NBRQV':
                             self.remove_piece(start_x, start_y)
                             
@@ -148,6 +162,20 @@ If both colour and type are a space, returns the number of empty squares.'''
                                 self.add_piece(choice.other['colour'], 'P', i[0], i[1])
                             
                             self.game.active_choices.remove(choice)
+                            break
+                    
+                    case 'bail out':
+                        if piece.colour == choice.other['colour'] and piece.type == 'K':
+                            pos = []
+                            
+                            for x in range(8):
+                                if self.get_tile(x, 7 if choice.other['colour'] == 'W' else 0) == None:
+                                    pos.append(x)
+                            
+                            self.move_piece(piece.pos[0], piece.pos[1], random.choice(pos), (7 if choice.other['colour'] == 'W' else 0), False)
+                            
+                            self.game.active_choices.remove(choice)
+                            break
                             
                     case 'lootboxes':
                         if random.randint(1, 100) <= 60:
@@ -161,6 +189,8 @@ If both colour and type are a space, returns the number of empty squares.'''
                         
                         else:
                             piece.type = 'Q'
+                        
+                        break
                         
                     case 'living bomb':
                         if piece.colour == choice.other['colour']:
@@ -275,7 +305,7 @@ If both colour and type are a space, returns the number of empty squares.'''
             
             # Promote any piece that lands on a chest
             if destination.type == 'TC':
-                if random.random() >= 1.1:
+                if random.random() >= 0.1:
                     piece.type = 'Q'
                 
                 else:
@@ -362,13 +392,35 @@ If both colour and type are a space, returns the number of empty squares.'''
         if destination != None and destination.type == 'M' and piece.type != 'A':
             for i in self.game.BOMBEXPLOSIONRADIUS:
                 if 0 <= destination.pos[0] + i[0] < 8 and 0 <= destination.pos[1] + i[1] < 8:
-                    self.board[destination.pos[1] + i[1]][destination.pos[0] + i[0]] = None
+                    self.remove_piece(destination.pos[0] + i[0], destination.pos[1] + i[1], 1)
         
         return True
     
-    def remove_piece(self, x, y):
+    def remove_piece(self, x, y, detonate_mine=0):
         '''Removes a piece from the board.'''
-        self.board[y][x] = None
+        
+        queue = [(x, y, detonate_mine)]
+        checked = []
+        
+        while queue:
+            x2, y2, detonate = queue.pop(0)
+            if (x2, y2) in checked or not (0 <= x2 < 8 and 0 <= y2 < 8):
+                continue
+            
+            checked.append((x2, y2))
+        
+            piece = self.get_tile(x2, y2)
+            if piece == None or piece.id in self.game.res5_pieces + self.game.hobbAsc_pieces:
+                continue
+            
+            self.board[y2][x2] = None
+            
+            if detonate and (piece.type == 'M' or detonate == 2):
+                for i in self.game.BOMBEXPLOSIONRADIUS:
+                    if 0 <= x2 + i[0] < 8 and 0 <= y2 + i[1] < 8:
+                        
+                        if self.get_tile(x2 + i[0], y2 + i[1]) != None:
+                            queue.append((x2 + i[0], y2 + i[1], True))
 
     def setup(self):
         '''Automatically sets up the board as a normal chess board.'''
@@ -440,11 +492,8 @@ class Game:
             'H': 7
         }
         
-        self.BOMBEXPLOSIONRADIUS = [
-            [-1,  1], [ 0,  1], [ 1,  1],
-            [-1,  0], [ 0,  0], [ 1,  0],
-            [-1, -1], [ 0, -1], [ 1, -1]
-        ]
+        self.BOMBEXPLOSIONRADIUS = [[x, y] for x in range(-1, 2) for y in range(-1, 2)]
+        self.SNAKEMOVEMENT = [[x, y] for x in range(-1, 2) for y in range(-1, 2)]
         
         # So many variables :skull:
         self.game_finished = False
